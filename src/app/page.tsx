@@ -124,8 +124,6 @@ function ClassCoin() {
   );
 }
 
-type FloatSlot = { x: number; y: number; size: number };
-
 function seededRandom(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -135,49 +133,6 @@ function seededRandom(seed: number) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/** Lay out `count` portraits over the whole viewport, leaving an open ellipse in the middle for the title. */
-function layoutFloaters(width: number, height: number, count: number, fill = 0.74): FloatSlot[] {
-  const rx = Math.min(width * 0.16, 135);
-  const ry = Math.min(height * 0.14, 108);
-  let best: { cell: number; cols: number; rows: number; cells: { x: number; y: number }[] } | null = null;
-
-  for (let cols = 3; cols <= 22; cols++) {
-    for (let rows = 3; rows <= 16; rows++) {
-      const cw = width / cols;
-      const ch = height / rows;
-      const cell = Math.min(cw, ch);
-      if (best && cell <= best.cell) continue;
-      const cells: { x: number; y: number }[] = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = (c + 0.5) * cw;
-          const y = (r + 0.5) * ch;
-          const nx = (x - width / 2) / (rx + cell * 0.5);
-          const ny = (y - height / 2) / (ry + cell * 0.5);
-          const inNavCorner = x + cell * 0.5 > width - 150 && y - cell * 0.5 < 150;
-          if (nx * nx + ny * ny >= 1 && !inNavCorner) cells.push({ x, y });
-        }
-      }
-      if (cells.length >= count) best = { cell, cols, rows, cells };
-    }
-  }
-  if (!best) return [];
-
-  const random = seededRandom(2023);
-  const pool = [...best.cells];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const chosen = pool.slice(0, count);
-  const base = best.cell * fill;
-  return chosen.map(({ x, y }) => ({
-    x: x + (random() - 0.5) * best!.cell * 0.14,
-    y: y + (random() - 0.5) * best!.cell * 0.14,
-    size: base * (0.84 + random() * 0.3),
-  }));
 }
 
 const skyDecor = (() => {
@@ -223,46 +178,287 @@ function YearTicker({ active }: { active: boolean }) {
   return <span key={year} className={`year-ticker ${year > 2023 ? "year-pop" : ""} ${year === 2027 ? "year-final" : ""}`}>{year}</span>;
 }
 
-const COMPACT_WIDTH = 600;
-const COMPACT_COUNT = 20;
+/* ------------------------------------------------------------------ */
+/* The classroom: a draggable canvas with four columns of benches     */
+/* ------------------------------------------------------------------ */
+const BENCH_W = 340;
+const BENCH_H = 164;
+const BENCH_GAP = 62;
+const BENCH_PITCH = BENCH_H + BENCH_GAP;
+const COLS_TOP = 190;
+const COL_LEFTS = [150, 590, 1030, 1470];
+const WORLD_W = 1960;
+const WORLD_H = COLS_TOP + 6 * BENCH_PITCH + 90;
 
-function Landing({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => void }) {
-  const fieldRef = useRef<HTMLElement>(null);
+const byRoll = (a: Student, b: Student) => a.rollNumber.localeCompare(b.rollNumber);
+const girlsList = students.filter((student) => student.gender === "girl").sort(byRoll);
+const boysList = students.filter((student) => student.gender === "boy").sort(byRoll);
+const chunkThree = (list: Student[]) => {
+  const out: Student[][] = [];
+  for (let i = 0; i < list.length; i += 3) out.push(list.slice(i, i + 3));
+  return out;
+};
+const classCols = [
+  { key: "g1", title: "Beauties", sub: "Column 1", tone: "#ff5d8f", benches: chunkThree(girlsList.slice(0, 15)) },
+  { key: "g2", title: "Beauties", sub: "Column 2", tone: "#ff5d8f", benches: chunkThree(girlsList.slice(15)) },
+  { key: "b1", title: "Heroes", sub: "Column 3", tone: "#4cc9f0", benches: chunkThree(boysList.slice(0, 18)) },
+  { key: "b2", title: "Heroes", sub: "Column 4", tone: "#4cc9f0", benches: chunkThree(boysList.slice(18)) },
+];
+const seatOrder: Student[] = classCols.flatMap((col) => col.benches.flat());
+// Desk tags use the short main name from the signature list (it covers classmates whose profile still reads "Student 05xx").
+const deskName = (student: Student) => {
+  const full = signatureNames[Number(student.rollNumber.slice(-4)) - 501];
+  const label = full ? mainNameOverrides[full] ?? full.split(" ")[0] : student.name.trim().split(/\s+/)[0];
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
+const ringColors = ["#ffd23f", "#ff5d8f", "#3ddc97", "#4cc9f0", "#ff9f43", "#b388ff"];
+
+function Classroom({ onOpen, paused }: { onOpen: (student: Student) => void; paused: boolean }) {
+  const viewRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const mapViewRef = useRef<HTMLSpanElement>(null);
+  const cam = useRef({ x: 0, y: 0, vx: 0, vy: 0, scale: 1, vw: 0, vh: 0, ready: false });
+  const gesture = useRef<{ id: number; sx: number; sy: number; cx: number; cy: number; lx: number; ly: number; lt: number; moved: boolean } | null>(null);
   const frame = useRef(0);
-  const [selected, setSelected] = useState<Student | null>(null);
-  const [swell, setSwell] = useState(false);
-  const [slots, setSlots] = useState<FloatSlot[]>([]);
-  const [shown, setShown] = useState<number[]>([]);
-  const [swaps, setSwaps] = useState<number[]>([]);
-  const [viewport, setViewport] = useState({ width: 0, height: 0 });
-  const compact = viewport.width > 0 && viewport.width < COMPACT_WIDTH;
+  const suppress = useRef(false);
+  const pausedRef = useRef(paused);
+  const [hint, setHint] = useState(true);
 
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
   useEffect(() => {
-    let timer = 0;
-    const measure = () => {
-      const { innerWidth: width, innerHeight: height } = window;
-      setViewport({ width, height });
-      const small = width < COMPACT_WIDTH;
-      const next = layoutFloaters(width, height, small ? COMPACT_COUNT : students.length, small ? 0.86 : 0.74);
-      setSlots(next);
-      setShown(next.map((_, index) => index));
-      setSwaps(next.map(() => 0));
-    };
-    const onResize = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(measure, 160);
-    };
-    measure();
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("resize", onResize);
-    };
+    const timer = window.setTimeout(() => setHint(false), 12000);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  useEffect(() => () => window.cancelAnimationFrame(frame.current), []);
+  const apply = useCallback(() => {
+    const c = cam.current;
+    const w = WORLD_W * c.scale;
+    const h = WORLD_H * c.scale;
+    const fit = (value: number, size: number, view: number, stop: () => void) => {
+      if (size <= view) { stop(); return (view - size) / 2; }
+      const clamped = Math.min(0, Math.max(view - size, value));
+      if (clamped !== value) stop();
+      return clamped;
+    };
+    c.x = fit(c.x, w, c.vw, () => { c.vx = 0; });
+    c.y = fit(c.y, h, c.vh, () => { c.vy = 0; });
+    if (worldRef.current) worldRef.current.style.transform = `translate3d(${c.x}px, ${c.y}px, 0) scale(${c.scale})`;
+    const map = mapViewRef.current;
+    if (map) {
+      map.style.left = `${(-c.x / w) * 100}%`;
+      map.style.top = `${(-c.y / h) * 100}%`;
+      map.style.width = `${Math.min(1, c.vw / w) * 100}%`;
+      map.style.height = `${Math.min(1, c.vh / h) * 100}%`;
+    }
+  }, []);
 
-  // Fetch and decode every portrait up-front so none of the circles paint empty while they fly in.
+  const glide = useCallback(() => {
+    window.cancelAnimationFrame(frame.current);
+    const tick = () => {
+      const c = cam.current;
+      c.x += c.vx;
+      c.y += c.vy;
+      c.vx *= 0.93;
+      c.vy *= 0.93;
+      apply();
+      frame.current = Math.hypot(c.vx, c.vy) > 0.15 ? window.requestAnimationFrame(tick) : 0;
+    };
+    frame.current = window.requestAnimationFrame(tick);
+  }, [apply]);
+
+  useEffect(() => {
+    const layout = () => {
+      const view = viewRef.current;
+      if (!view) return;
+      const c = cam.current;
+      c.vw = view.clientWidth;
+      c.vh = view.clientHeight;
+      c.scale = clamp(c.vw / 1960, 0.72, 1.25);
+      if (!c.ready) {
+        c.ready = true;
+        c.x = (c.vw - WORLD_W * c.scale) / 2;
+        c.y = 0;
+      }
+      apply();
+    };
+    layout();
+    window.addEventListener("resize", layout);
+    return () => {
+      window.removeEventListener("resize", layout);
+      window.cancelAnimationFrame(frame.current);
+    };
+  }, [apply]);
+
+  // Trackpad / mouse-wheel scrolling pans the canvas (no page scrollbar ever appears).
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const onWheel = (event: WheelEvent) => {
+      if (pausedRef.current) return;
+      event.preventDefault();
+      const c = cam.current;
+      c.x -= event.shiftKey ? event.deltaY : event.deltaX;
+      c.y -= event.shiftKey ? 0 : event.deltaY;
+      c.vx = 0;
+      c.vy = 0;
+      apply();
+      setHint(false);
+    };
+    view.addEventListener("wheel", onWheel, { passive: false });
+    return () => view.removeEventListener("wheel", onWheel);
+  }, [apply]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (pausedRef.current || event.target instanceof HTMLInputElement) return;
+      const c = cam.current;
+      const kick = 22;
+      if (event.key === "ArrowLeft") c.vx += kick;
+      else if (event.key === "ArrowRight") c.vx -= kick;
+      else if (event.key === "ArrowUp") c.vy += kick;
+      else if (event.key === "ArrowDown") c.vy -= kick;
+      else return;
+      setHint(false);
+      glide();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [glide]);
+
+  const onPointerDown = (event: React.PointerEvent) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    window.cancelAnimationFrame(frame.current);
+    const c = cam.current;
+    c.vx = 0;
+    c.vy = 0;
+    gesture.current = { id: event.pointerId, sx: event.clientX, sy: event.clientY, cx: c.x, cy: c.y, lx: event.clientX, ly: event.clientY, lt: performance.now(), moved: false };
+  };
+  const onPointerMove = (event: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g || g.id !== event.pointerId) return;
+    const dx = event.clientX - g.sx;
+    const dy = event.clientY - g.sy;
+    if (!g.moved) {
+      if (Math.hypot(dx, dy) < 7) return;
+      g.moved = true;
+      viewRef.current?.setPointerCapture(event.pointerId);
+      setHint(false);
+    }
+    const c = cam.current;
+    c.x = g.cx + dx;
+    c.y = g.cy + dy;
+    const now = performance.now();
+    const dt = Math.max(1, now - g.lt);
+    c.vx = c.vx * 0.5 + ((event.clientX - g.lx) / dt) * 16 * 0.5;
+    c.vy = c.vy * 0.5 + ((event.clientY - g.ly) / dt) * 16 * 0.5;
+    g.lx = event.clientX;
+    g.ly = event.clientY;
+    g.lt = now;
+    apply();
+  };
+  const endPointer = (event: React.PointerEvent) => {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g) return;
+    if (viewRef.current?.hasPointerCapture(event.pointerId)) viewRef.current.releasePointerCapture(event.pointerId);
+    if (g.moved) {
+      suppress.current = true;
+      window.setTimeout(() => { suppress.current = false; }, 0);
+      glide();
+    }
+  };
+
+  const jumpFromMap = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const c = cam.current;
+    c.x = c.vw / 2 - ((event.clientX - rect.left) / rect.width) * WORLD_W * c.scale;
+    c.y = c.vh / 2 - ((event.clientY - rect.top) / rect.height) * WORLD_H * c.scale;
+    c.vx = 0;
+    c.vy = 0;
+    apply();
+    setHint(false);
+  };
+  const onMapDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    jumpFromMap(event);
+  };
+  const onMapMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) jumpFromMap(event);
+  };
+
+  return (
+    <div className="classroom" role="region" aria-label="Our classroom: four columns of benches, three students on each">
+      <div
+        ref={viewRef}
+        className="class-view"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+      >
+        <div ref={worldRef} className="class-world" style={{ width: WORLD_W, height: WORLD_H }}>
+          {classCols.map((col, colIndex) => (
+            <div key={col.key} className="class-col" style={{ left: COL_LEFTS[colIndex], top: COLS_TOP, width: BENCH_W }}>
+              <div className="col-sign" style={{ "--tone": col.tone } as React.CSSProperties}>
+                <strong>{col.title}</strong><span>{col.sub}</span>
+              </div>
+              {col.benches.map((bench, benchIndex) => (
+                <div
+                  key={benchIndex}
+                  className="bench"
+                  style={{ top: benchIndex * BENCH_PITCH, width: BENCH_W, height: BENCH_H, "--n": colIndex * 2 + benchIndex } as React.CSSProperties}
+                >
+                  <div className="bench-desk" aria-hidden="true">
+                    <span className="desk-tags">
+                      {[0, 1, 2].map((seat) => <b key={seat}>{bench[seat] ? deskName(bench[seat]) : ""}</b>)}
+                    </span>
+                  </div>
+                  <div className="bench-legs" aria-hidden="true"><i /><i /></div>
+                  <div className="bench-seats">
+                    {[0, 1, 2].map((seat) => {
+                      const student = bench[seat];
+                      if (!student) return <span key={seat} className="seat empty" aria-hidden="true"><i className="backpack" /></span>;
+                      const global = seatOrder.indexOf(student);
+                      return (
+                        <button
+                          key={student.id}
+                          type="button"
+                          className="seat"
+                          style={{ "--ring": ringColors[global % ringColors.length], "--bob": `${3 + (global % 5) * 0.6}s`, "--bob-delay": `${-(global % 7) * 0.5}s` } as React.CSSProperties}
+                          onClick={() => { if (!suppress.current) onOpen(student); }}
+                          aria-label={`${student.name}, ${col.sub}. Open profile`}
+                        >
+                          <span className="seat-head"><img src={student.image} alt="" draggable={false} /></span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="class-tint" aria-hidden="true" />
+      {hint && <div className="class-hint" aria-hidden="true"><span className="hand">☝</span> Drag, scroll or use the arrow keys to look around · tap a student</div>}
+      <div className="class-map" onPointerDown={onMapDown} onPointerMove={onMapMove} aria-hidden="true" style={{ aspectRatio: `${WORLD_W} / ${WORLD_H}` }}>
+        {classCols.map((col, index) => (
+          <span key={col.key} className="map-col" style={{ left: `${(COL_LEFTS[index] / WORLD_W) * 100}%`, width: `${(BENCH_W / WORLD_W) * 100}%`, top: `${(COLS_TOP / WORLD_H) * 100}%`, height: `${((6 * BENCH_PITCH - BENCH_GAP) / WORLD_H) * 100}%`, background: col.tone }} />
+        ))}
+        <span ref={mapViewRef} className="map-view" />
+      </div>
+    </div>
+  );
+}
+
+function Landing({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => void }) {
+  const [selected, setSelected] = useState<Student | null>(null);
+  const [swell, setSwell] = useState(false);
+  const [layers, setLayers] = useState(true);
+
+  // Warm the cache with every portrait so the benches never show empty heads.
   useEffect(() => {
     students.forEach((student) => {
       const image = new Image();
@@ -270,25 +466,6 @@ function Landing({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => vo
       void image.decode?.().catch(() => {});
     });
   }, []);
-
-  // On phones only a handful of big portraits fit, so the rest take turns: every couple of
-  // seconds one circle is swapped for someone who isn't on screen yet.
-  useEffect(() => {
-    if (intro || !compact || !slots.length) return;
-    const interval = window.setInterval(() => {
-      setShown((current) => {
-        const onScreen = new Set(current);
-        const waiting = students.map((_, index) => index).filter((index) => !onScreen.has(index));
-        if (!waiting.length) return current;
-        const slot = Math.floor(Math.random() * current.length);
-        const next = [...current];
-        next[slot] = waiting[Math.floor(Math.random() * waiting.length)];
-        setSwaps((counts) => counts.map((count, i) => (i === slot ? count + 1 : count)));
-        return next;
-      });
-    }, 1700);
-    return () => window.clearInterval(interval);
-  }, [intro, compact, slots.length]);
 
   useEffect(() => {
     if (!intro) return;
@@ -301,119 +478,79 @@ function Landing({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => vo
     };
   }, [intro, onIntroDone]);
 
-  const parallax = (event: React.PointerEvent<HTMLElement>) => {
-    const field = fieldRef.current;
-    if (!field) return;
-    const { clientX, clientY } = event;
-    window.cancelAnimationFrame(frame.current);
-    frame.current = window.requestAnimationFrame(() => {
-      field.style.setProperty("--px", `${(clientX / window.innerWidth - 0.5) * -26}px`);
-      field.style.setProperty("--py", `${(clientY / window.innerHeight - 0.5) * -26}px`);
-    });
-  };
+  // The sky and coin stay mounted just long enough to cross-fade into the classroom.
+  useEffect(() => {
+    if (intro) { setLayers(true); return; }
+    const timer = window.setTimeout(() => setLayers(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [intro]);
 
   const step = (direction: 1 | -1) =>
     setSelected((current) => {
       if (!current) return null;
-      const index = students.findIndex((item) => item.id === current.id);
-      return students[(index + direction + students.length) % students.length];
+      const index = seatOrder.findIndex((item) => item.id === current.id);
+      return seatOrder[(index + direction + seatOrder.length) % seatOrder.length];
     });
 
-  const far = Math.max(viewport.width, viewport.height) * 0.75;
-  const random = seededRandom(77);
-
   return (
-    <main ref={fieldRef} className={`float-home ${intro ? (swell ? "is-swelling" : "") : `is-landed ${swell ? "is-settling" : ""}`}`} onPointerMove={parallax} aria-label="SRKR CSE A, batch 2023 to 2027 — our class portraits floating across the sky">
-      <div className="intro-stars" />
-      <div className="toon-sky" aria-hidden="true">
-        {skyDecor.clouds.map((cloud, i) => (
-          <span key={`c${i}`} className="toon-cloud" style={{ top: `${cloud.top}%`, scale: cloud.scale, animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }} />
-        ))}
-        <svg className="toon-hills" viewBox="0 0 1440 300" preserveAspectRatio="none">
-          <path className="hill-back" d="M0 150 C180 70 330 70 520 130 S860 190 1040 110 S1330 60 1440 120 V300 H0Z" />
-          <path className="hill-mid" d="M0 200 C200 130 360 140 560 190 S900 240 1100 170 S1360 150 1440 190 V300 H0Z" />
-          <path className="hill-front" d="M0 250 C240 200 420 210 640 245 S1020 275 1220 230 S1380 215 1440 235 V300 H0Z" />
+    <main className={`float-home ${intro ? (swell ? "is-swelling" : "") : `is-landed ${swell ? "is-settling" : ""}`}`} aria-label="SRKR CSE A, batch 2023 to 2027 — our classroom">
+      {layers && (
+        <>
+        <div className="intro-stars" />
+        <div className="toon-sky" aria-hidden="true">
+          {skyDecor.clouds.map((cloud, i) => (
+            <span key={`c${i}`} className="toon-cloud" style={{ top: `${cloud.top}%`, scale: cloud.scale, animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }} />
+          ))}
+          <svg className="toon-hills" viewBox="0 0 1440 300" preserveAspectRatio="none">
+            <path className="hill-back" d="M0 150 C180 70 330 70 520 130 S860 190 1040 110 S1330 60 1440 120 V300 H0Z" />
+            <path className="hill-mid" d="M0 200 C200 130 360 140 560 190 S900 240 1100 170 S1360 150 1440 190 V300 H0Z" />
+            <path className="hill-front" d="M0 250 C240 200 420 210 640 245 S1020 275 1220 230 S1380 215 1440 235 V300 H0Z" />
+          </svg>
+          {skyDecor.fireflies.map((fly, i) => (
+            <span key={`f${i}`} className="firefly" style={{ left: `${fly.left}%`, top: `${fly.top}%`, animationDelay: `${fly.delay}s`, animationDuration: `${fly.duration}s` }} />
+          ))}
+          {skyDecor.sparks.map((spark, i) => (
+            <span key={`s${i}`} className="toon-spark" style={{ left: `${spark.left}%`, top: `${spark.top}%`, fontSize: `${spark.size}rem`, color: spark.color, animationDelay: `${spark.delay}s` }}>{spark.glyph}</span>
+          ))}
+        </div>
+        <div className="intro-sun" />
+
+        <div className="intro-lockup intro-top intro-part" aria-hidden={!intro}>
+          <span className="intro-kicker">SRKR ENGINEERING COLLEGE · B.TECH</span>
+          <h1 aria-label="SRKR" className="pop-title">
+            {"SRKR".split("").map((letter, i) => (
+              <span key={i} className="pop-letter" style={{ "--i": i, "--lc": ["#fff6e3", "#ffd23f", "#fff6e3", "#ffd23f"][i] } as React.CSSProperties}>{letter}</span>
+            ))}
+          </h1>
+        </div>
+        <ClassCoin />
+        <svg className="intro-cap intro-part" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M18 32v10c0 4 6.5 7 14 7s14-3 14-7V32L32 38z" fill="#ff5d8f" stroke="#1b1035" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M32 14 6 26l26 12 26-12z" fill="#fff6e3" stroke="#1b1035" strokeWidth="3.5" strokeLinejoin="round" />
+          <path d="M52 29v14" stroke="#1b1035" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="52" cy="46" r="3.5" fill="#4cc9f0" stroke="#1b1035" strokeWidth="2.5" />
         </svg>
-        {skyDecor.fireflies.map((fly, i) => (
-          <span key={`f${i}`} className="firefly" style={{ left: `${fly.left}%`, top: `${fly.top}%`, animationDelay: `${fly.delay}s`, animationDuration: `${fly.duration}s` }} />
-        ))}
-        {skyDecor.sparks.map((spark, i) => (
-          <span key={`s${i}`} className="toon-spark" style={{ left: `${spark.left}%`, top: `${spark.top}%`, fontSize: `${spark.size}rem`, color: spark.color, animationDelay: `${spark.delay}s` }}>{spark.glyph}</span>
-        ))}
-      </div>
-      <div className="intro-sun" />
-
-      <div className="intro-lockup intro-top intro-part" aria-hidden={!intro}>
-        <span className="intro-kicker">SRKR ENGINEERING COLLEGE · B.TECH</span>
-        <h1 aria-label="SRKR" className="pop-title">
-          {"SRKR".split("").map((letter, i) => (
-            <span key={i} className="pop-letter" style={{ "--i": i, "--lc": ["#fff6e3", "#ffd23f", "#fff6e3", "#ffd23f"][i] } as React.CSSProperties}>{letter}</span>
-          ))}
-        </h1>
-      </div>
-      <ClassCoin />
-      <svg className="intro-cap intro-part" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M18 32v10c0 4 6.5 7 14 7s14-3 14-7V32L32 38z" fill="#ff5d8f" stroke="#1b1035" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M32 14 6 26l26 12 26-12z" fill="#fff6e3" stroke="#1b1035" strokeWidth="3.5" strokeLinejoin="round" />
-        <path d="M52 29v14" stroke="#1b1035" strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="52" cy="46" r="3.5" fill="#4cc9f0" stroke="#1b1035" strokeWidth="2.5" />
-      </svg>
-      <div className="intro-lockup intro-bottom intro-part" aria-hidden={!intro}>
-        <div className="intro-years" aria-label="2023 to 2027 batch">
-          <span className="year-fixed">2023</span>
-          <i>→</i>
-          <YearTicker active={intro} />
-          <small className="intro-batch-label">BATCH</small>
-        </div>
-        <span className="intro-caption">four years, forever</span>
-      </div>
-      <span className="intro-footnote intro-part">THE LAST BELL IS ONLY THE BEGINNING</span>
-      <span className="float-caption" aria-hidden="true">2023 — 2027</span>
-      {swell && (
-        <div className="confetti" aria-hidden="true">
-          {confettiPieces.map((piece, i) => (
-            <span key={i} style={{ "--cx": `${piece.x}vw`, "--cy": `${piece.y}vh`, "--cr": `${piece.spin}deg`, "--cd": `${piece.delay}s`, background: piece.color, width: piece.w, height: piece.h, borderRadius: piece.round ? "50%" : "2px" } as React.CSSProperties} />
-          ))}
-        </div>
-      )}
-
-      {!intro && slots.map((slot, index) => {
-        const studentIndex = shown[index] ?? index;
-        const student = students[studentIndex];
-        const swapped = swaps[index] > 0;
-        const dx = slot.x - viewport.width / 2;
-        const dy = slot.y - viewport.height / 2;
-        const length = Math.hypot(dx, dy) || 1;
-        const depth = 0.5 + random();
-        return (
-          <div
-            key={`${index}-${student.id}`}
-            className={`float-item ${swapped ? "is-swapped" : ""}`}
-            style={{
-              left: slot.x,
-              top: slot.y,
-              width: slot.size,
-              height: slot.size,
-              "--fly-x": `${(dx / length) * far}px`,
-              "--fly-y": `${(dy / length) * far}px`,
-              "--arrive": swapped ? "0s" : `${0.35 + (index * 53 % 66) * 0.035}s`,
-              "--k": depth,
-              "--c": toonColors[studentIndex % toonColors.length],
-              "--tilt": `${((index * 7) % 9) - 4}deg`,
-              "--bob": `${7 + random() * 6}s`,
-              "--bob-delay": `${-random() * 9}s`,
-              "--amp-x": `${slot.size * (0.05 + random() * 0.07)}px`,
-              "--amp-y": `${slot.size * (0.06 + random() * 0.08)}px`,
-            } as React.CSSProperties}
-          >
-            <button type="button" className="float-photo" onClick={() => setSelected(student)} aria-label={`View ${student.name}, registration number ${student.rollNumber}`}>
-              <img src={student.image} alt="" draggable={false} loading="eager" />
-              <span className="float-name">{student.name}</span>
-            </button>
+        <div className="intro-lockup intro-bottom intro-part" aria-hidden={!intro}>
+          <div className="intro-years" aria-label="2023 to 2027 batch">
+            <span className="year-fixed">2023</span>
+            <i>→</i>
+            <YearTicker active={intro} />
+            <small className="intro-batch-label">BATCH</small>
           </div>
-        );
-      })}
-
+          <span className="intro-caption">four years, forever</span>
+        </div>
+        <span className="intro-footnote intro-part">THE LAST BELL IS ONLY THE BEGINNING</span>
+        <span className="float-caption" aria-hidden="true">2023 — 2027</span>
+        {swell && (
+          <div className="confetti" aria-hidden="true">
+            {confettiPieces.map((piece, i) => (
+              <span key={i} style={{ "--cx": `${piece.x}vw`, "--cy": `${piece.y}vh`, "--cr": `${piece.spin}deg`, "--cd": `${piece.delay}s`, background: piece.color, width: piece.w, height: piece.h, borderRadius: piece.round ? "50%" : "2px" } as React.CSSProperties} />
+            ))}
+          </div>
+        )}
+        </>
+      )}
+      {!intro && <Classroom onOpen={setSelected} paused={selected !== null} />}
       {selected && <StudentReveal student={selected} onClose={() => setSelected(null)} onPrevious={() => step(-1)} onNext={() => step(1)} />}
     </main>
   );
