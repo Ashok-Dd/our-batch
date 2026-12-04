@@ -1,0 +1,49 @@
+/* The student profile card */
+
+/* ---------- Profile modal ---------- */
+.person-reveal { position: fixed; z-index: 1200; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; background: radial-gradient(circle at 1px 1px, rgba(255, 246, 227, .1) 1.5px, transparent 2px) 0 0 / 22px 22px, radial-gradient(ellipse at 50% 42%, rgba(106, 53, 201, .88), rgba(27, 16, 53, .96) 74%); backdrop-filter: blur(6px); animation: veilAppear .3s ease both; }
+.person-stars { position: absolute; inset: 0; pointer-events: none; opacity: .8; background-image: radial-gradient(2px 2px at 12% 24%, #fff6e3 99%, transparent), radial-gradient(3px 3px at 80% 18%, #ffd23f 99%, transparent), radial-gradient(2px 2px at 30% 78%, #4cc9f0 99%, transparent), radial-gradient(2px 2px at 88% 70%, #fff6e3 99%, transparent), radial-gradient(3px 3px at 66% 88%, #ff5d8f 99%, transparent); background-size: 340px 300px; animation: starsDrift 28s linear infinite; }
+.person-card { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: min(400px, 92vw); height: min(660px, 94svh); padding: clamp(18px, 3.4svh, 32px) 28px clamp(12px, 2.4svh, 22px); overflow: hidden; border: 5px solid var(--ink); border-radius: 36px; background: radial-gradient(circle at 1px 1px, rgba(27, 16, 53, .08) 1.5px, transparent 2px) 0 0 / 16px 16px, var(--paper); box-shadow: 9px 11px 0 var(--ink), 0 0 80px rgba(255, 93, 143, .35); color: var(--ink); text-align: center; animation: cardPop .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+.person-card::before { content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: -4%; height: 46%; background: var(--c); border-bottom: 5px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 38% 38%; }
+.person-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.5svh, 14px); width: 100%; animation: personSwap .5s cubic-bezier(.34, 1.4, .5, 1) both; }
+.person-close { position: absolute; z-index: 3; top: 14px; right: 14px; width: 38px; height: 38px; border: 3px solid var(--ink); border-radius: 50%; background: var(--pink); box-shadow: 0 3px 0 var(--ink); color: #fff; font-size: 1.4rem; font-weight: 700; line-height: 1; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.person-close:hover { transform: rotate(90deg) scale(1.1); }
+.person-close:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.person-overline { display: inline-flex; align-items: center; padding: 4px 13px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 2px 3px 0 var(--ink); font-size: .6rem; font-weight: 700; letter-spacing: .14em; }
+.person-overline i, .person-class i { margin: 0 6px; font-style: normal; opacity: .6; }
+.person-portrait { position: relative; flex: none; height: clamp(124px, 29svh, 236px); aspect-ratio: 4 / 5; }
+.person-halo { position: absolute; inset: -18%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 255, 255, .5) 0 8deg, transparent 8deg 20deg); -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%); mask-image: radial-gradient(circle, #000 30%, transparent 70%); animation: haloTurn 24s linear infinite; }
+.person-orbit { display: none; }
+.person-arch { position: absolute; inset: 0; padding: 7px; overflow: hidden; border: 5px solid var(--ink); border-radius: 999px 999px 18px 18px; background: var(--c); box-shadow: 5px 7px 0 var(--ink); }
+.person-arch img { display: block; width: 100%; height: 100%; border: 3px solid var(--ink); border-radius: 999px 999px 10px 10px; object-fit: cover; object-position: center 28%; background: #fff; animation: portraitZoom 6s ease-out both; }
+.person-card h2 { max-width: 100%; margin: 0; color: var(--ink); font-family: var(--display); font-weight: 400; font-size: clamp(1.7rem, 4.8svh, 2.7rem); line-height: 1.02; letter-spacing: .01em; text-wrap: balance; }
+.person-rule { display: flex; align-items: center; gap: 10px; color: var(--pink); font-size: .9rem; }
+.person-rule i { width: 44px; height: 4px; border-radius: 4px; background: var(--ink); }
+.person-roll { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 22px; border: 4px solid var(--ink); border-radius: 20px; background: var(--gold); box-shadow: 3px 5px 0 var(--ink); }
+.person-roll span { font-size: .5rem; font-weight: 700; letter-spacing: .2em; opacity: .75; }
+.person-roll strong { font-family: var(--display); font-weight: 400; font-size: 1.15rem; letter-spacing: .1em; }
+.person-class { font-size: .58rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.person-departure { font-size: .5rem; font-weight: 600; letter-spacing: .18em; opacity: .5; }
+.person-step { position: relative; z-index: 2; flex: none; width: 54px; height: 54px; margin: 0 clamp(6px, 2vw, 26px); border: 4px solid var(--ink); border-radius: 50%; background: var(--gold); box-shadow: 0 5px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 2rem; line-height: 1; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), box-shadow .2s, background .2s; }
+.person-step:hover { transform: scale(1.14) rotate(-6deg); background: var(--mint); }
+.person-step:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.person-step.previous { order: -1; }
+@keyframes personSwap { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes portraitZoom { from { scale: 1.12; } to { scale: 1; } }
+@keyframes haloTurn { to { rotate: 360deg; } }
+@media (max-width: 560px) {
+  .person-reveal { padding: 6px; }
+  .person-card { width: min(360px, 94vw); padding-left: 18px; padding-right: 18px; border-radius: 28px; }
+  .person-step { position: absolute; top: 50%; width: 40px; height: 40px; margin: 0; font-size: 1.5rem; translate: 0 -50%; }
+  .person-step.previous { left: 4px; }
+  .person-step.next { right: 4px; }
+}
+
+/* ---------- Profile card: seat + bench mates ---------- */
+.person-bench { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; width: 100%; }
+.person-seat { padding: 3px 11px; border: 3px solid var(--ink); border-radius: 999px; background: var(--c); font-size: .6rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.person-bench small { font-size: .56rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
+.person-bench button { display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px 2px 2px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--ink); color: var(--ink); cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1); }
+.person-bench button:hover { transform: translateY(-2px) rotate(-2deg); background: var(--gold); }
+.person-bench img { width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; object-fit: cover; object-position: center 28%; }
+.person-bench b { font-family: var(--display); font-weight: 400; font-size: .85rem; }

@@ -1,0 +1,17 @@
+/* Design tokens, reset and tiny utilities */
+
+/* ============================================================
+   Cartoon design system — thick outlines, sticker shadows, candy colours
+   ============================================================ */
+:root { --ink: #1b1035; --paper: #fff6e3; --gold: #ffd23f; --pink: #ff5d8f; --mint: #3ddc97; --sky: #4cc9f0; --orange: #ff9f43; --violet: #6a35c9; --muted: #cdbdf7; --surface: #3a2486; --line: rgba(255, 246, 227, 0.25); --display: "Chewy", "Fredoka", "Baloo 2", "Segoe Print", "Comic Sans MS", cursive; --body: "Fredoka", "Baloo 2", "Trebuchet MS", "Segoe UI", sans-serif; --stroke: .07em; --sky-1: #1c0f5c; --sky-2: #43229f; --sky-3: #8a3cc0; --sky-4: #e0509f; --sky-5: #ff9a76; --hill-1: #9a3fb8; --hill-2: #6a2fa8; --hill-3: #3a1a80; --glow-a: rgba(255, 226, 122, .55); --glow-b: rgba(255, 170, 120, .22); --cloud: rgba(255, 246, 227, .2); --stars: .75; --page-1: #7b3fe0; --page-2: #4a2394; --page-3: #2a1466; --felt-1: #26c9ae; --felt-2: #15998a; --felt-3: #0b5a66; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--paper); scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+body { font-family: var(--body); overflow-x: hidden; }
+button, input { font: inherit; }
+button { color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.soundtrack-audio { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

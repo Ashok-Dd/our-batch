@@ -1,0 +1,80 @@
+/* Morning attendance: clock, Sir's speech bar and its controls */
+
+/* ---------- Morning roll call ---------- */
+.roll-clock { position: absolute; z-index: 8; left: 14px; top: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; border: 4px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 3px 5px 0 var(--ink); color: var(--ink); animation: cardPop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.roll-clock .toon-icon { width: 28px; height: 28px; }
+.roll-clock strong { font-family: var(--display); font-weight: 400; font-size: 1.3rem; letter-spacing: .04em; }
+.roll-clock em { font-style: normal; font-weight: 700; font-size: .7rem; color: var(--pink); }
+.roll-clock.ringing { animation: clockRing .5s ease-in-out 3; background: var(--gold); }
+@keyframes clockRing { 0%, 100% { rotate: 0deg; } 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+.roll-hud { position: absolute; z-index: 8; left: 50%; bottom: 22px; translate: -50% 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(94vw, 680px); animation: sirIn .7s cubic-bezier(.34, 1.4, .5, 1) both; }
+.roll-hud.leaving { animation: sirOut .9s ease-in forwards; }
+@keyframes sirIn { from { opacity: 0; translate: -60vw 0; } to { opacity: 1; translate: -50% 0; } }
+@keyframes sirOut { to { opacity: 0; translate: -50% 40px; } }
+.sir-badge { flex: none; width: 78px; height: 78px; overflow: hidden; border: 4px solid var(--ink); border-radius: 50%; background: #bfe9ff; box-shadow: 3px 5px 0 var(--ink); }
+.sir-avatar { display: block; width: 100%; height: 100%; }
+.sir-bubble { position: relative; display: flex; align-items: center; gap: 12px; min-width: 190px; padding: 12px 20px; border: 4px solid var(--ink); border-radius: 22px; background: var(--paper); box-shadow: 3px 5px 0 var(--ink); color: var(--ink); font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.sir-bubble::before, .sir-bubble::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; border-style: solid; border-left: 0; border-top-color: transparent; border-bottom-color: transparent; pointer-events: none; }
+.sir-bubble::before { left: -21px; margin-top: -14px; border-width: 14px 20px 14px 0; border-right-color: var(--ink); }
+.sir-bubble::after { left: -15px; margin-top: -11px; border-width: 11px 16px 11px 0; border-right-color: var(--paper); }
+.sir-bubble small { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; opacity: .65; }
+.sir-bubble strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; letter-spacing: .06em; }
+.sir-bubble i { margin-left: auto; font-style: normal; font-size: .72rem; opacity: .6; }
+.roll-stop { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px 9px 12px; border: 4px solid var(--ink); border-radius: 999px; background: var(--pink); box-shadow: 0 5px 0 var(--ink); color: #fff; font-family: var(--display); font-size: 1rem; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), box-shadow .2s; }
+.roll-stop .toon-icon { width: 20px; height: 20px; }
+.roll-stop:hover { transform: translateY(-3px) rotate(-2deg); }
+.roll-stop:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.roll-replay { position: absolute; z-index: 8; left: 14px; bottom: 14px; animation: softAppear .6s .3s both; }
+.seat.asked .seat-head { animation: none; transform: scale(1.1); box-shadow: 0 0 0 5px var(--ring), 0 0 0 8px var(--ink), 0 0 26px 14px rgba(255, 246, 227, .85); }
+.seat.replying .seat-head { animation: replyHop .5s cubic-bezier(.34, 1.8, .5, 1); }
+@keyframes replyHop { 0% { translate: 0 0; } 40% { translate: 0 -16px; } 100% { translate: 0 0; } }
+.present-bubble { position: absolute; z-index: 6; left: 50%; top: -44px; translate: -50% 0; padding: 6px 14px; border: 4px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 2px 4px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 17px; white-space: nowrap; animation: presentPop .45s cubic-bezier(.34, 1.8, .5, 1) both; pointer-events: none; }
+.present-bubble::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 14px; height: 14px; margin-left: -7px; border-right: 4px solid var(--ink); border-bottom: 4px solid var(--ink); background: #fff; rotate: 45deg; }
+@keyframes presentPop { from { opacity: 0; scale: .3; translate: -50% 20px; } to { opacity: 1; scale: 1; translate: -50% 0; } }
+.present-tick { position: absolute; z-index: 5; right: 4px; bottom: 4px; display: grid; place-items: center; width: 28px; height: 28px; border: 3px solid var(--ink); border-radius: 50%; background: var(--mint); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1; animation: presentPop .4s cubic-bezier(.34, 1.8, .5, 1) both; }
+@media (max-width: 700px) {
+  .roll-clock strong { font-size: 1.05rem; }
+  .roll-clock .toon-icon { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-hud, .roll-clock, .present-bubble, .present-tick { animation: none !important; }
+}
+.roll-voice { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 4px solid var(--ink); border-radius: 50%; background: var(--gold); box-shadow: 0 5px 0 var(--ink); color: var(--ink); cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), box-shadow .2s; }
+.roll-voice .toon-icon { width: 22px; height: 22px; }
+.roll-voice:hover { transform: translateY(-3px) rotate(-4deg); }
+.roll-voice:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.roll-voice[aria-pressed="false"] { background: #d8d2c4; }
+@media (max-width: 700px) {
+  .roll-voice { width: 38px; height: 38px; border-width: 3px; }
+}
+.roll-absent { padding: 3px 14px; border: 3px solid var(--ink); border-radius: 999px; background: var(--pink); color: #fff; font-family: var(--display); font-size: 1rem; letter-spacing: .04em; animation: presentPop .35s cubic-bezier(.34, 1.8, .5, 1) both; }
+.roll-fast { flex: none; min-width: 46px; height: 46px; padding: 0 10px; border: 4px solid var(--ink); border-radius: 999px; background: var(--sky); box-shadow: 0 5px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 1.05rem; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), box-shadow .2s; }
+.roll-fast:hover { transform: translateY(-3px) rotate(-3deg); }
+.roll-fast:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.roll-fast[aria-pressed="true"] { background: var(--gold); }
+@media (max-width: 700px) {
+  .roll-fast { min-width: 38px; height: 38px; border-width: 3px; font-size: .9rem; padding: 0 8px; }
+}
+
+/* ---------- Roll call on phones: one tidy row that always fits ---------- */
+@keyframes sirInPhone { from { opacity: 0; translate: -100vw 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes sirOutPhone { to { opacity: 0; translate: 0 40px; } }
+@media (max-width: 700px) {
+  .roll-hud { left: 10px; right: 10px; bottom: 10px; width: auto; max-width: none; translate: 0 0; gap: 6px; animation-name: sirInPhone; }
+  .roll-hud.leaving { animation-name: sirOutPhone; }
+  .sir-badge { width: 46px; height: 46px; margin-right: 8px; border-width: 3px; box-shadow: 2px 3px 0 var(--ink); }
+  .sir-bubble { flex: 1 1 0; min-width: 0; flex-wrap: wrap; align-content: center; column-gap: 8px; row-gap: 1px; padding: 5px 10px; border-width: 3px; border-radius: 16px; box-shadow: 2px 3px 0 var(--ink); font-size: .7rem; line-height: 1.15; }
+  .sir-bubble::before { left: -13px; margin-top: -9px; border-width: 9px 12px 9px 0; }
+  .sir-bubble::after { left: -8px; margin-top: -6px; border-width: 6px 9px 6px 0; }
+  .sir-bubble small { flex-basis: 100%; font-size: .5rem; letter-spacing: .12em; }
+  .sir-bubble strong { font-size: .98rem; letter-spacing: .02em; white-space: nowrap; }
+  .sir-bubble i { display: none; }
+  .roll-absent { padding: 1px 9px; border-width: 2px; font-size: .78rem; }
+  .roll-fast, .roll-voice { width: 32px; min-width: 32px; height: 32px; padding: 0; border-width: 3px; box-shadow: 0 3px 0 var(--ink); font-size: .78rem; }
+  .roll-voice .toon-icon { width: 16px; height: 16px; }
+  .roll-stop { width: 34px; height: 34px; padding: 0; justify-content: center; gap: 0; border-width: 3px; box-shadow: 0 3px 0 var(--ink); font-size: 0; }
+  .roll-stop .toon-icon { width: 16px; height: 16px; }
+  .roll-clock { left: 10px; top: 10px; padding: 3px 10px 3px 5px; border-width: 3px; }
+  .roll-replay { left: 10px; bottom: 10px; padding: 5px 12px 5px 8px; font-size: .78rem; }
+  .present-bubble { font-size: 15px; padding: 4px 10px; }
+}

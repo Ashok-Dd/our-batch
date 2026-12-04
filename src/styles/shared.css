@@ -1,0 +1,126 @@
+/* Pieces used by several screens: page shell, buttons, chips, icons, confetti, shared animations */
+@keyframes starsDrift { to { background-position: 360px -300px; } }
+@keyframes softAppear { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes veilAppear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cardPop { 0% { opacity: 0; transform: translateY(80px) scale(.6) rotate(-6deg); } 60% { opacity: 1; transform: translateY(-8px) scale(1.04) rotate(1.5deg); } 100% { opacity: 1; transform: none; } }
+.toon-icon { width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.toon-icon .fill { fill: var(--paper); }
+.toon-icon .solid { fill: var(--ink); stroke: none; }
+
+/* ---------- Inner pages ---------- */
+.experience { min-height: 100svh; padding: clamp(24px, 4vw, 60px); padding-bottom: 110px; background: radial-gradient(circle at 1px 1px, rgba(255, 246, 227, .09) 1.5px, transparent 2px) 0 0 / 24px 24px, radial-gradient(ellipse at 50% 0%, var(--page-1), var(--page-2) 45%, var(--page-3) 100%); }
+.experience-header { min-height: 118px; display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; position: relative; z-index: 30; }
+.eyebrow { display: inline-block; margin-bottom: 14px; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 999px; background: var(--gold); box-shadow: 2px 3px 0 var(--ink); color: var(--ink); font-size: .68rem; font-weight: 700; letter-spacing: .18em; rotate: -2deg; }
+.experience-header h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 6vw, 5.8rem); line-height: .95; letter-spacing: .01em; color: var(--paper); -webkit-text-stroke: .06em var(--ink); paint-order: stroke fill; filter: drop-shadow(.04em .06em 0 var(--pink)); }
+.search { width: min(300px, 30vw); margin-top: 10px; }
+.search input { width: 100%; padding: 11px 18px; border: 4px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 3px 5px 0 var(--ink); outline: 0; color: var(--ink); font-weight: 600; transition: transform .2s, box-shadow .2s; }
+.search input:focus { transform: translateY(-2px); box-shadow: 3px 8px 0 var(--ink), 0 0 0 4px var(--mint); }
+.search input::placeholder { color: #8b7ab3; }
+.score { padding: 6px 16px; border: 3px solid var(--ink); border-radius: 999px; background: var(--mint); box-shadow: 2px 3px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 1.1rem; letter-spacing: .08em; }
+@media (max-width: 900px) {
+  .experience { padding: 22px 20px 120px; }
+  .experience-header { min-height: 130px; }
+  .experience-header h1 { font-size: clamp(2.5rem, 12vw, 5rem); }
+}
+@media (max-width: 560px) {
+  .experience { padding: 20px 14px 120px; }
+  .experience-header { min-height: 112px; }
+  .experience-header h1 { max-width: 85vw; font-size: 2.7rem; }
+}
+.people-header { flex: none; min-height: 0; padding-right: 96px; align-items: center; }
+.people-header .eyebrow { margin-bottom: 8px; }
+.people-header h1 { font-size: clamp(1.9rem, 5.2vh, 3.6rem); }
+.people-tools { display: flex; align-items: center; gap: 12px; }
+.people-tools .search { width: min(240px, 24vw); margin: 0; }
+.deck-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 9px 14px; border: 4px solid var(--ink); border-radius: 999px; background: var(--gold); box-shadow: 0 5px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 1rem; letter-spacing: .04em; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), box-shadow .2s; }
+.deck-btn.sort, .deck-btn.hint { background: var(--sky); }
+.deck-btn .toon-icon { width: 22px; height: 22px; }
+.deck-btn:hover:not(:disabled) { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 8px 0 var(--ink); }
+.deck-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.deck-btn:disabled, .deck-arrow:disabled { opacity: .6; cursor: default; }
+.deck-arrow .toon-icon { width: 20px; height: 20px; }
+@media (max-width: 560px) {
+  .people-tools { width: 100%; }
+  .people-tools .search { flex: 1; width: auto; }
+  .deck-btn { padding: 8px 12px 8px 10px; font-size: .85rem; }
+  .deck-btn.sort { display: none; }
+}
+.people-tools .score { white-space: nowrap; }
+.hunt-win .deck-btn { background: var(--pink); color: #fff; }
+
+/* ---------- Signature wall: real pen on paper, cartoon frame ---------- */
+.signature-experience.experience { height: 100svh; min-height: 0; display: flex; overflow: hidden; padding: clamp(8px, 1.5vw, 18px); }
+.confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.confetti span { position: absolute; display: block; border: 2px solid var(--ink); opacity: 0; animation: confettiPop 1.9s var(--cd) cubic-bezier(.2, .7, .4, 1) forwards; }
+@keyframes confettiPop {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; scale: .4; }
+  40% { opacity: 1; translate: calc(var(--cx) * .8) var(--cy); scale: 1; }
+  100% { opacity: 0; translate: var(--cx) calc(var(--cy) + 62vh); rotate: var(--cr); scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+}
+
+/* ---------- Page headers on small screens: stack, never overlap ---------- */
+@media (max-width: 900px) {
+  .people-header { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; padding-right: 0; }
+  .people-header > div:first-child { padding-right: 84px; min-width: 0; }
+  .people-header h1 { overflow-wrap: anywhere; }
+  .people-tools { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .people-tools .search { position: static; flex: 1 1 150px; width: auto; min-width: 0; margin: 0; }
+  .people-tools .search input { padding: 9px 16px; }
+}
+@media (max-width: 560px) {
+  .people-header .eyebrow { font-size: .6rem; }
+  .people-header h1 { font-size: clamp(1.5rem, 7.4vw, 2rem); }
+}
+
+/* ---------- Name hunt: roomier, nicer board ---------- */
+.hunt-experience .people-header { margin-bottom: 2px; align-items: center; }
+.hunt-experience .people-header .eyebrow { margin-bottom: 4px; padding: 2px 11px; font-size: .58rem; }
+.hunt-experience .people-header h1 { font-size: clamp(1.4rem, 3.7vh, 2.4rem); }
+.hunt-experience .deck-btn { padding: 6px 14px 6px 10px; font-size: .9rem; box-shadow: 0 4px 0 var(--ink); }
+@media (max-width: 900px) {
+  .hunt-experience .people-header { padding: 0 4px; gap: 6px; }
+  .hunt-experience .people-header .eyebrow { display: none; }
+  .hunt-experience .people-header > div:first-child { padding-right: 78px; }
+}
+
+/* ---------- Our People: Everyone / Beauties / Heroes filter ---------- */
+.deck-filters { flex: none; display: flex; justify-content: center; gap: 10px; padding: 4px 0 2px; }
+.deck-chip { --chip: var(--paper); display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 10px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 0 4px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: .95rem; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), background .2s, box-shadow .2s; }
+.deck-chip .toon-icon { width: 20px; height: 20px; }
+.deck-chip small { padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-family: var(--body); font-size: .62rem; font-weight: 700; }
+.deck-chip:hover { transform: translateY(-3px) rotate(-2deg); }
+.deck-chip.on { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.deck-chip.chip-all.on { background: var(--gold); }
+.deck-chip.chip-girl.on { background: var(--pink); color: #fff; }
+.deck-chip.chip-boy.on { background: var(--sky); }
+.deck-chip.chip-girl.on .toon-icon { stroke: var(--ink); }
+@media (max-width: 560px) {
+  .deck-filters { gap: 6px; }
+  .deck-chip { padding: 5px 10px 5px 8px; font-size: .8rem; }
+  .deck-chip small { display: none; }
+}
+
+/* ---------- Photo puzzle ---------- */
+.puzzle-experience .deck-filters { padding-bottom: 6px; }
+.puzzle-experience .deck-chip.puzzle-solved { cursor: default; background: var(--mint); }
+.puzzle-experience .deck-chip.puzzle-solved:hover { transform: none; }
+.puzzle-stage .confetti { left: 50%; top: 45%; }
+.puzzle-win .deck-btn { margin-top: 4px; background: var(--pink); color: #fff; }
+.puzzle-win .deck-btn .toon-icon { stroke: var(--ink); }
+.confetti { z-index: 9; }
+
+/* ---------- Goodbye: the last bell ---------- */
+.goodbye-experience.experience { --night: 0; position: relative; height: 100svh; min-height: 0; padding: 0; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #3b2a78 0%, #8a3f94 42%, #e8688a 72%, #ffb56e 100%); }
+
+/* ---------- Name hunt: timer, tap-to-select ---------- */
+.hunt-clock { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 8px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 2px 3px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 1.05rem; letter-spacing: .04em; }
+.hunt-clock .toon-icon { width: 22px; height: 22px; }
+.hunt-clock small { margin-left: 4px; font-family: var(--body); font-size: .6rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+@media (max-width: 700px) {
+  .hunt-clock small { display: none; }
+}
+.signature-replay .toon-icon { width: 18px; height: 18px; }
+.deck-play.on .toon-icon { stroke: var(--ink); }

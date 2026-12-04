@@ -1,0 +1,24 @@
+/* Photo Puzzle */
+.puzzle-board { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: 4px; padding: 6px; border: 4px solid var(--ink); border-radius: 20px; background: var(--ink); box-shadow: 0 0 0 6px rgba(255, 246, 227, .22), 7px 10px 0 var(--ink); touch-action: none; user-select: none; transition: gap .5s, padding .5s; animation: cardPop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.ptile { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 10px; background: #fff; cursor: grab; transition: box-shadow .2s, border-radius .5s, filter .2s; }
+.ptile img { position: absolute; left: 0; top: 0; width: calc(var(--n) * 100%); height: calc(var(--n) * 100%); max-width: none; object-fit: cover; object-position: center 25%; transform: translate(calc(var(--col) * -100% / var(--n)), calc(var(--row) * -100% / var(--n))); pointer-events: none; }
+.ptile.right { box-shadow: inset 0 0 0 3px var(--mint); }
+.ptile.picked { z-index: 4; box-shadow: inset 0 0 0 4px var(--pink), 0 0 0 3px var(--pink); animation: tilePulse .8s ease-in-out infinite; }
+.ptile.dragging { z-index: 20; cursor: grabbing; box-shadow: 0 12px 24px rgba(0, 0, 0, .5), 0 0 0 3px var(--gold); transition: none; pointer-events: none; }
+@keyframes tilePulse { 50% { filter: brightness(1.12); } }
+.puzzle-board.solved { gap: 0; padding: 4px; }
+.puzzle-board.solved .ptile { border-radius: 0; box-shadow: none; cursor: default; }
+.puzzle-board.solved .ptile:first-child { border-top-left-radius: 14px; }
+.puzzle-board.solved .ptile:last-child { border-bottom-right-radius: 14px; }
+.puzzle-peek { position: absolute; inset: 0; z-index: 30; border-radius: 16px; overflow: hidden; background: var(--ink); animation: veilAppear .2s ease both; pointer-events: none; }
+.puzzle-peek img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.puzzle-win { position: absolute; left: 50%; bottom: clamp(8px, 2vh, 20px); z-index: 40; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(86%, 340px); padding: 12px 20px 14px; border: 5px solid var(--ink); border-radius: 26px; background: var(--gold); box-shadow: 6px 8px 0 var(--ink); color: var(--ink); text-align: center; animation: cardPop .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+.puzzle-win-kicker { padding: 2px 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: .6rem; font-weight: 700; letter-spacing: .16em; }
+.puzzle-win strong { font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 3.4vh, 1.8rem); line-height: 1.05; }
+.puzzle-win small { font-size: .66rem; font-weight: 700; letter-spacing: .1em; opacity: .75; }
+
+/* ---------- Photo puzzle: sliding mode ---------- */
+.ptile.blank { background: rgba(255, 246, 227, .1); box-shadow: inset 0 0 0 3px rgba(255, 246, 227, .35); }
+.ptile.blank img { opacity: 0; }
+.ptile.movable { cursor: pointer; }
+.ptile.movable:hover { filter: brightness(1.12); box-shadow: inset 0 0 0 4px var(--gold); }

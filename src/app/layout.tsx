@@ -10,13 +10,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fredoka:wght@400;500;600;700&family=Caveat&family=Kalam&family=Reenie+Beanie&family=Covered+By+Your+Grace&family=Shadows+Into+Light&family=Nanum+Pen+Script&family=Just+Another+Hand&family=Gloria+Hallelujah&family=Patrick+Hand&family=Handlee&family=Schoolbell&family=Nothing+You+Could+Do&family=Waiting+for+the+Sunrise&family=Annie+Use+Your+Telescope&display=swap" rel="stylesheet" />
+        {/* The two fonts the first screen needs are fetched early; every font is bundled in /public/fonts (no Google Fonts request). */}
+        <link rel="preload" href="/fonts/chewy.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
