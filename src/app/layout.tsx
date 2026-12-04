@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Four Years. Forever.",
+  title: "The Best Chapter of Our Lives",
   description: "SRKR CSE — A, Batch 2023–2027",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -17,9 +16,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         {children}
-        <Script id="theme-init" strategy="beforeInteractive">
-          {`try{var t=localStorage.getItem('cse-theme');if(t==='day'||t==='night'||t==='sunset')document.documentElement.dataset.theme=t}catch(e){}`}
-        </Script>
       </body>
     </html>
   );
