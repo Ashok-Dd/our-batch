@@ -441,7 +441,6 @@ function Classroom({ onOpen, paused }: { onOpen: (student: Student) => void; pau
         </div>
       </div>
 
-      <div className="class-tint" aria-hidden="true" />
       {hint && <div className="class-hint" aria-hidden="true"><span className="hand">☝</span> Drag, scroll or use the arrow keys to look around · tap a student</div>}
       <div className="class-map" onPointerDown={onMapDown} onPointerMove={onMapMove} aria-hidden="true" style={{ aspectRatio: `${WORLD_W} / ${WORLD_H}` }}>
         {classCols.map((col, index) => (
