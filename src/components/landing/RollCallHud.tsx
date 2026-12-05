@@ -3,7 +3,7 @@
 import { Confetti } from "@/components/Confetti";
 import { Icon } from "@/components/Icon";
 import { SirAvatar } from "@/components/landing/SirAvatar";
-import { rollList } from "@/data/seating";
+import { useSection } from "@/components/SectionProvider";
 import type { RollState } from "@/hooks/useRollCall";
 
 interface RollCallHudProps {
@@ -19,6 +19,7 @@ interface RollCallHudProps {
 
 /** Everything the attendance puts on screen: the 9:00 clock, Sir's speech bar with its controls, and the replay button. */
 export function RollCallHud({ roll, voiceOn, fast, paused, onToggleFast, onToggleVoice, onStop, onReplay }: RollCallHudProps) {
+  const { rollList } = useSection();
   const showClock = roll.phase !== "off" && roll.phase !== "calling" && roll.phase !== "finish" && roll.phase !== "leave";
   const showSir = roll.phase === "enter" || roll.phase === "greet" || roll.phase === "calling" || roll.phase === "finish" || roll.phase === "leave";
 

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "The Best Chapter of Our Lives",
-  description: "SRKR CSE — A, Batch 2023–2027",
+  description: "SRKR CSE, Batch 2023–2027",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

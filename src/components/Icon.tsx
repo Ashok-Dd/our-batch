@@ -1,6 +1,6 @@
 "use client";
 
-export type IconName = "home" | "people" | "search" | "pen" | "music" | "sparkle" | "compass" | "close" | "shuffle" | "sort" | "left" | "right" | "list" | "bulb" | "heart" | "bolt" | "puzzle" | "star" | "stop" | "bell" | "clock" | "speaker" | "speakerOff";
+export type IconName = "home" | "people" | "search" | "pen" | "music" | "compass" | "close" | "shuffle" | "sort" | "left" | "right" | "list" | "bulb" | "heart" | "bolt" | "puzzle" | "star" | "stop" | "bell" | "clock" | "speaker" | "speakerOff" | "image" | "video" | "gamepad";
 
 const iconShapes: Record<IconName, React.ReactNode> = {
   home: <><path className="fill" d="M5.5 10.5V20h13v-9.5" /><path className="fill" d="M3 11.5 12 4l9 7.5" /><path d="M10 20v-5h4v5" /></>,
@@ -8,7 +8,6 @@ const iconShapes: Record<IconName, React.ReactNode> = {
   search: <><circle className="fill" cx="10.5" cy="10.5" r="6" /><path d="m15.2 15.2 5.300 5.300" /><path d="M8 9.500a3 3 0 0 1 2.500-2" /></>,
   pen: <><path className="fill" d="m4 20 1-4.600L16.300 4.200a2.100 2.100 0 0 1 3 3L8 18.600z" /><path d="m14.400 6.100 3.500 3.500M5 15.400l3.600 3.600" /></>,
   music: <><path className="fill" d="M9 17.500V6l10-2v11.500" /><circle className="fill" cx="6.500" cy="17.500" r="2.600" /><circle className="fill" cx="16.500" cy="15.500" r="2.600" /></>,
-  sparkle: <><path className="fill" d="m12 3 2.200 5.800L20 11l-5.800 2.200L12 19l-2.200-5.800L4 11l5.800-2.200z" /><path d="M19 3.500v3M17.500 5h3" /></>,
   compass: <><circle className="fill" cx="12" cy="12" r="9" /><path className="solid" d="m15.800 8.200-2 5.600-5.600 2 2-5.600z" /><circle className="fill" cx="12" cy="12" r="1.100" /></>,
   close: <path d="M6 6l12 12M18 6 6 18" strokeWidth="3" />,
   shuffle: <path d="M3 7h3.500c4.500 0 6 10 10.500 10H21M3 17h3.500c1.700 0 3-.9 4-2.200M13.500 8.800C14.500 7.700 15.700 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" strokeWidth="2.400" />,
@@ -24,6 +23,9 @@ const iconShapes: Record<IconName, React.ReactNode> = {
   clock: <><circle className="fill" cx="12" cy="12" r="9" /><path d="M12 6.800V12l3.600 2.200" /></>,
   star: <path className="fill" d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z" />,
   puzzle: <path className="fill" d="M5 6h4.500a2 2 0 1 1 4 0H18v4.500a2 2 0 1 0 0 4V19H5z" />,
+  image: <><rect className="fill" x="3.500" y="5" width="17" height="14" rx="2.500" /><circle className="solid" cx="9" cy="10" r="1.600" /><path d="M4 17.500l5-5 3.500 3.500 2.500-2.500 5 4.500" /></>,
+  video: <><rect className="fill" x="3" y="6" width="18" height="12" rx="3" /><path className="solid" d="M10.500 9.500v5l4.500-2.500z" /></>,
+  gamepad: <><path className="fill" d="M7 8h10a4 4 0 0 1 4 4.200l-.4 3.300a2.400 2.400 0 0 1-4.100 1.400L15 15H9l-1.500 1.900a2.400 2.400 0 0 1-4.100-1.400L3 12.200A4 4 0 0 1 7 8z" /><path d="M8 10.500v3M6.500 12h3" /><circle className="solid" cx="15.500" cy="11" r="1" /><circle className="solid" cx="17.500" cy="13" r="1" /></>,
   left: <path d="m15 5-7 7 7 7" strokeWidth="3.200" />,
   right: <path d="m9 5 7 7-7 7" strokeWidth="3.200" />,
 };

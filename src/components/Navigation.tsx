@@ -1,20 +1,54 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/Icon";
 import { playSfx } from "@/lib/sfx";
 import type { Experience, NavigationDestination } from "@/types/experience";
 
-const destinations: { id: NavigationDestination; label: string; icon: IconName }[] = [
-  { id: "opening", label: "Landing", icon: "home" },
-  { id: "people", label: "Our People", icon: "people" },
-  { id: "hunt", label: "Name Hunt", icon: "search" },
-  { id: "puzzle", label: "Photo Puzzle", icon: "puzzle" },
-  { id: "signature", label: "Signature Wall", icon: "pen" },
-  { id: "goodbye", label: "Goodbye", icon: "heart" },
-  { id: "sound", label: "Soundtrack", icon: "music" },
+interface MenuLink {
+  id: NavigationDestination;
+  label: string;
+  /** shorter text under the little buttons of an opened group */
+  short?: string;
+  icon: IconName;
+}
+interface MenuGroup {
+  group: string;
+  label: string;
+  icon: IconName;
+  color: string;
+  items: MenuLink[];
+}
+type MenuEntry = (MenuLink & { color: string }) | MenuGroup;
+
+/**
+ * The Explore menu has five buttons so it stays short however many screens there are:
+ * single screens, plus groups that fan out sideways when tapped.
+ */
+const MENU: MenuEntry[] = [
+  { id: "opening", label: "Home", icon: "home", color: "#ff5d8f" },
+  { id: "people", label: "Our People", icon: "people", color: "#3ddc97" },
+  {
+    group: "games", label: "Games", icon: "gamepad", color: "#ff9f43",
+    items: [
+      { id: "hunt", label: "Name Hunt", short: "Name Hunt", icon: "search" },
+      { id: "puzzle", label: "Photo Puzzle", short: "Puzzle", icon: "puzzle" },
+    ],
+  },
+  {
+    group: "memories", label: "Memories", icon: "heart", color: "#b388ff",
+    items: [
+      { id: "gallery", label: "Group Pictures", short: "Gallery", icon: "image" },
+      { id: "signature", label: "Signature Wall", short: "Signatures", icon: "pen" },
+      { id: "goodbye", label: "Goodbye", short: "Goodbye", icon: "bell" },
+    ],
+  },
+  { id: "sound", label: "Music", icon: "music", color: "#4cc9f0" },
 ];
+
+const isGroup = (entry: MenuEntry): entry is MenuGroup => "group" in entry;
+const entryKey = (entry: MenuEntry) => (isGroup(entry) ? entry.group : entry.id);
 
 export function RadialNavigation({
   active,
@@ -28,11 +62,12 @@ export function RadialNavigation({
   playing: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [pitch, setPitch] = useState(60);
   const [tip, setTip] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const focusFirstSub = useRef(false);
 
   // first visit: a little speech bubble points at the menu, once per session
   useEffect(() => {
@@ -43,25 +78,58 @@ export function RadialNavigation({
   }, []);
 
   useEffect(() => {
-    const fit = () => setPitch(Math.max(46, Math.min(60, Math.floor((window.innerHeight - 112) / destinations.length))));
+    const fit = () => setPitch(Math.max(46, Math.min(62, Math.floor((window.innerHeight - 112) / MENU.length))));
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
 
+  const closeMenu = () => { setOpen(false); setOpenGroup(null); };
+
+  const buttons = (selector: string) => Array.from(navRef.current?.querySelectorAll<HTMLButtonElement>(selector) ?? []);
+
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (!open) return;
-      if (event.key === "Escape") { setOpen(false); triggerRef.current?.focus(); return; }
-      const items = itemRefs.current.filter((item): item is HTMLButtonElement => item !== null);
-      const current = items.indexOf(document.activeElement as HTMLButtonElement);
-      if (event.key === "ArrowDown") { event.preventDefault(); items[(current + 1) % items.length]?.focus(); }
-      else if (event.key === "ArrowUp") { event.preventDefault(); items[(current - 1 + items.length) % items.length]?.focus(); }
-      else if (event.key === "Home") { event.preventDefault(); items[0]?.focus(); }
-      else if (event.key === "End") { event.preventDefault(); items[items.length - 1]?.focus(); }
+      const focused = document.activeElement as HTMLButtonElement | null;
+      const subs = buttons(".radial-item.sub.shown");
+      const mains = buttons(".radial-item:not(.sub)");
+
+      if (event.key === "Escape") {
+        if (openGroup) {
+          const group = navRef.current?.querySelector<HTMLButtonElement>(".radial-item.is-expanded");
+          setOpenGroup(null);
+          group?.focus();
+        } else {
+          closeMenu();
+          triggerRef.current?.focus();
+        }
+        return;
+      }
+      // inside an opened group: left / right move between its buttons
+      if (focused && subs.includes(focused)) {
+        const at = subs.indexOf(focused);
+        if (event.key === "ArrowLeft") { event.preventDefault(); subs[(at + 1) % subs.length].focus(); }
+        else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          if (at === 0) { const group = navRef.current?.querySelector<HTMLButtonElement>(".radial-item.is-expanded"); setOpenGroup(null); group?.focus(); }
+          else subs[at - 1].focus();
+        }
+        return;
+      }
+      const at = focused ? mains.indexOf(focused) : -1;
+      if (event.key === "ArrowDown") { event.preventDefault(); mains[(at + 1) % mains.length]?.focus(); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); mains[(at - 1 + mains.length) % mains.length]?.focus(); }
+      else if (event.key === "Home") { event.preventDefault(); mains[0]?.focus(); }
+      else if (event.key === "End") { event.preventDefault(); mains[mains.length - 1]?.focus(); }
+      else if (event.key === "ArrowLeft" && focused?.classList.contains("group") && !focused.classList.contains("is-expanded")) {
+        event.preventDefault();
+        focusFirstSub.current = true;
+        focused.click();
+      }
     };
     const outside = (event: PointerEvent) => {
-      if (open && navRef.current && !navRef.current.contains(event.target as Node)) setOpen(false);
+      if (open && navRef.current && !navRef.current.contains(event.target as Node)) closeMenu();
     };
     window.addEventListener("keydown", key);
     window.addEventListener("pointerdown", outside);
@@ -69,36 +137,88 @@ export function RadialNavigation({
       window.removeEventListener("keydown", key);
       window.removeEventListener("pointerdown", outside);
     };
-  }, [open]);
+  });
+
+  // after a group opens from the keyboard, move focus onto its first button
+  useEffect(() => {
+    if (!openGroup || !focusFirstSub.current) return;
+    focusFirstSub.current = false;
+    const timer = window.setTimeout(() => buttons(".radial-item.sub.shown")[0]?.focus(), 60);
+    return () => window.clearTimeout(timer);
+  }, [openGroup]);
 
   const choose = (destination: NavigationDestination) => {
     if (destination === "sound") {
       onAudioToggle();
       return;
     }
-    setOpen(false);
+    closeMenu();
     onChange(destination);
   };
 
+  const subPitch = Math.min(52, pitch - 8) + 30;
+
   return (
-    <div ref={navRef} className={`radial-nav ${open ? "open" : ""}`} style={{ "--item": `${Math.min(52, pitch - 8)}px` } as React.CSSProperties}>
+    <div ref={navRef} className={`radial-nav ${open ? "open" : ""} ${openGroup ? "has-group" : ""}`} style={{ "--item": `${Math.min(52, pitch - 8)}px` } as React.CSSProperties}>
       <div className="nav-scrim" aria-hidden="true" />
-      {destinations.map((destination, index) => {
-        const offsetY = (index + 1) * pitch + 10;
-        const delay = open ? 70 + index * 48 : (destinations.length - 1 - index) * 26;
+      {MENU.map((entry, index) => {
+        const y = (index + 1) * pitch + 10;
+        const delay = open ? 70 + index * 48 : (MENU.length - 1 - index) * 26;
+        const key = entryKey(entry);
+
+        if (isGroup(entry)) {
+          const expanded = openGroup === entry.group;
+          const holdsActive = entry.items.some((item) => item.id === active);
+          return (
+            <Fragment key={key}>
+              <button
+                type="button"
+                className={`radial-item group ${expanded ? "is-expanded" : ""} ${holdsActive ? "active" : ""}`}
+                style={{ "--c": entry.color, "--x": "0px", "--y": `${open ? y : 0}px`, "--delay": `${delay}ms` } as React.CSSProperties}
+                tabIndex={open ? 0 : -1}
+                aria-haspopup="menu"
+                aria-expanded={expanded}
+                aria-label={`${entry.label}: ${entry.items.map((item) => item.label).join(", ")}`}
+                onClick={() => { playSfx("pop"); setOpenGroup(expanded ? null : entry.group); }}
+              >
+                <span className="destination-icon"><Icon name={entry.icon} /></span>
+                <small className="chev" aria-hidden="true">‹</small>
+                <em>{entry.label}</em>
+              </button>
+              {entry.items.map((item, i) => {
+                const shown = open && expanded;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`radial-item sub ${shown ? "shown" : ""} ${active === item.id ? "active" : ""}`}
+                    style={{ "--c": entry.color, "--x": shown ? `${-(i + 1) * subPitch}px` : "0px", "--y": `${open ? y : 0}px`, "--delay": `${shown ? i * 45 : 0}ms` } as React.CSSProperties}
+                    tabIndex={shown ? 0 : -1}
+                    aria-label={`Open ${item.label}`}
+                    onClick={() => choose(item.id)}
+                  >
+                    <span className="destination-icon"><Icon name={item.icon} /></span>
+                    <em>{item.short ?? item.label}</em>
+                  </button>
+                );
+              })}
+            </Fragment>
+          );
+        }
+
         return (
           <button
-            key={destination.id}
-            className={`radial-item ${active === destination.id ? "active" : ""} ${destination.id === "sound" && playing ? "sound-active" : ""}`}
-            style={{ "--x": "0px", "--y": `${open ? offsetY : 0}px`, "--delay": `${delay}ms` } as React.CSSProperties}
-            ref={(element) => { itemRefs.current[index] = element; }}
-            onClick={() => choose(destination.id)}
+            key={key}
+            type="button"
+            className={`radial-item ${active === entry.id ? "active" : ""} ${entry.id === "sound" && playing ? "sound-active" : ""}`}
+            style={{ "--c": entry.color, "--x": "0px", "--y": `${open ? y : 0}px`, "--delay": `${delay}ms` } as React.CSSProperties}
             tabIndex={open ? 0 : -1}
-            aria-label={destination.id === "sound" ? `${playing ? "Pause" : "Play"} soundtrack` : `Open ${destination.label}`}
+            aria-label={entry.id === "sound" ? `${playing ? "Pause" : "Play"} soundtrack` : `Open ${entry.label}`}
+            onClick={() => choose(entry.id)}
           >
-            <span className="destination-icon"><Icon name={destination.icon} /></span>
-            {destination.id === "sound" && <small>{playing ? "ON" : "OFF"}</small>}
-            <em>{destination.label}</em>
+            <span className="destination-icon"><Icon name={entry.icon} /></span>
+            {entry.id === "sound" && <small>{playing ? "ON" : "OFF"}</small>}
+            <em>{entry.label}</em>
           </button>
         );
       })}
@@ -106,7 +226,7 @@ export function RadialNavigation({
       <button
         ref={triggerRef}
         className="radial-trigger"
-        onClick={() => { playSfx("menu"); setTip(false); window.sessionStorage.setItem("cse-menu-tip", "1"); setOpen((value) => !value); }}
+        onClick={() => { playSfx("menu"); setTip(false); window.sessionStorage.setItem("cse-menu-tip", "1"); if (open) closeMenu(); else setOpen(true); }}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={open ? "Close explore menu" : "Open explore menu"}

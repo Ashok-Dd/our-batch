@@ -1,5 +1,3 @@
-import { mainName, signatureNames } from "@/data/names";
-
 type HuntWord = { label: string; word: string };
 
 export type HuntBoard = { size: number; grid: string[][]; starts: Record<string, { r: number; c: number }> };
@@ -8,18 +6,18 @@ export type HuntLine = { r: number; c: number; dr: number; dc: number; k: number
 
 export type FoundLine = HuntLine & { label: string; color: string };
 
-export const huntWords: HuntWord[] = (() => {
+/** The words of a section's name hunt: each short name once, letters only. */
+export function buildHuntWords(deskNames: string[]): HuntWord[] {
   const seen = new Set<string>();
   const words: HuntWord[] = [];
-  for (const full of signatureNames) {
-    const label = mainName(full);
+  for (const label of deskNames) {
     const word = label.toUpperCase().replace(/[^A-Z]/g, "");
     if (!word || seen.has(word)) continue;
     seen.add(word);
     words.push({ label, word });
   }
   return words;
-})();
+}
 
 const HUNT_DIRECTIONS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]] as const;
 
@@ -60,7 +58,7 @@ function tryBuildHuntBoard(size: number, words: HuntWord[]): HuntBoard | null {
   return { size, grid, starts };
 }
 
-export function buildHuntBoard(): HuntBoard {
+export function buildHuntBoard(huntWords: HuntWord[]): HuntBoard {
   const words = [...huntWords].sort((a, b) => b.word.length - a.word.length);
   const letters = words.reduce((total, entry) => total + entry.word.length, 0);
   for (let size = Math.max(words[0].word.length, Math.ceil(Math.sqrt(letters * 0.85))); size < 60; size++) {

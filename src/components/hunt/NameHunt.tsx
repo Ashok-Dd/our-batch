@@ -2,7 +2,8 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { buildHuntBoard, huntWords } from "@/lib/huntBoard";
+import { useSection } from "@/components/SectionProvider";
+import { buildHuntBoard } from "@/lib/huntBoard";
 import type { FoundLine, HuntBoard, HuntLine } from "@/lib/huntBoard";
 import { playSfx } from "@/lib/sfx";
 import { toonColors } from "@/lib/theme";
@@ -33,7 +34,8 @@ function lineGeometry(line: HuntLine, size: number): React.CSSProperties {
 }
 
 export function NameHunt() {
-  const [board, setBoard] = useState<HuntBoard>(buildHuntBoard);
+  const { huntWords } = useSection();
+  const [board, setBoard] = useState<HuntBoard>(() => buildHuntBoard(huntWords));
   const [foundLines, setFoundLines] = useState<FoundLine[]>([]);
   const [selection, setSelection] = useState<HuntLine | null>(null);
   const [hint, setHint] = useState<{ r: number; c: number } | null>(null);
@@ -188,7 +190,7 @@ export function NameHunt() {
     hintTimer.current = window.setTimeout(() => setHint(null), 3200);
   };
   const newBoard = () => {
-    setBoard(buildHuntBoard());
+    setBoard(buildHuntBoard(huntWords));
     setElapsed(0);
     elapsedRef.current = 0;
     lastFoundAt.current = -100;

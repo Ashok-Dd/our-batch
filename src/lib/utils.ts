@@ -15,4 +15,5 @@ export function seededRandom(seed: number) {
 
 export const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export const byRoll = (a: Student, b: Student) => a.rollNumber.localeCompare(b.rollNumber);
+/** Roll numbers end in 0-9 then A-Z, which a plain character comparison already sorts correctly. */
+export const byRoll = (a: Student, b: Student) => (a.rollNumber < b.rollNumber ? -1 : a.rollNumber > b.rollNumber ? 1 : 0);

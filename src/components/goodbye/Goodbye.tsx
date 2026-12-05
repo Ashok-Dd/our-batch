@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { students } from "@/data/students";
+import { useSection } from "@/components/SectionProvider";
 import { Icon } from "@/components/Icon";
 import { GoodbyeArt } from "@/components/goodbye/GoodbyeArt";
 import { GoodbyeScene, GoodbyeSky } from "@/components/goodbye/GoodbyeBackdrop";
@@ -24,14 +24,14 @@ const goodbyeLines = [
 
 type GoodbyePhase = "lines" | "bell" | "form" | "final";
 
-const goodbyeFaces = [...students].sort(byRoll);
-
 const motes = (() => {
   const random = seededRandom(404);
   return Array.from({ length: 12 }, () => ({ left: random() * 100, size: 3 + random() * 4, duration: 14 + random() * 16, delay: -random() * 30, drift: (random() - 0.5) * 80 }));
 })();
 
 export function Goodbye({ onBack }: { onBack: () => void }) {
+  const { students, title } = useSection();
+  const goodbyeFaces = useMemo(() => students.filter((student) => student.hasPhoto).sort(byRoll), [students]);
   const [phase, setPhase] = useState<GoodbyePhase>("lines");
   const [line, setLine] = useState(0);
   const [round, setRound] = useState(0);
@@ -105,7 +105,7 @@ export function Goodbye({ onBack }: { onBack: () => void }) {
         {phase === "final" && (
           <div className="gb-final">
             <h1>Thank you for being the best chapter of our lives.</h1>
-            <p>CSE — A · SRKR Engineering College · 2023 — 2027</p>
+            <p>{title} · SRKR Engineering College · 2023 — 2027</p>
             <p className="gb-small">Wherever life takes us, this classroom will always be home.</p>
             <div className="gb-actions">
               <button type="button" className="deck-btn hint" onClick={replay}><Icon name="bell" />Replay</button>

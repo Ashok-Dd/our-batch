@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Student } from "@/types/student";
-import { rollList, seatOrder } from "@/data/seating";
+import { useSection } from "@/components/SectionProvider";
 import { ringBell } from "@/lib/sfx";
 import { speak } from "@/lib/speech";
 import type { VoiceKind } from "@/lib/speech";
@@ -10,6 +10,12 @@ import type { VoiceKind } from "@/lib/speech";
 type RollPhase = "off" | "clock" | "bell" | "enter" | "greet" | "calling" | "finish" | "leave";
 
 export type RollState = { phase: RollPhase; minute: number; index: number; step: "ask" | "reply" };
+
+/** What Sir says for a roll number: its last two characters, so 23B91A0574 is "74" and 23B91A05B3 is "B 3". */
+function spokenRoll(rollNumber: string) {
+  const tail = rollNumber.slice(-2);
+  return /^\d\d$/.test(tail) ? String(Number(tail)) : `${tail[0]} ${tail[1]}`;
+}
 
 const ROLL_OFF: RollState = { phase: "off", minute: 56, index: 0, step: "ask" };
 
@@ -24,10 +30,11 @@ interface RollCallOptions {
 
 /**
  * The morning attendance: a clock ticks to 9:00, the bell rings, Sir walks in and calls roll numbers
- * 1 to 73. Each student answers "Present sir!" (the few without a photo get "Absent").
+ * 1 to the last roll number. Each student answers "Present sir!" (the few without a photo get "Absent").
  * It is a small state machine; each step waits for its spoken line, then moves on (and waits while a profile is open).
  */
 export function useRollCall({ paused, onRollAudio, followTo, enableFollow, cancelFollow, onStart }: RollCallOptions) {
+  const { rollList, seatOrder } = useSection();
   const [roll, setRoll] = useState<RollState>(ROLL_OFF);
   const [present, setPresent] = useState<Set<string>>(() => new Set());
   const [voiceOn, setVoiceOn] = useState(true);
@@ -107,7 +114,7 @@ export function useRollCall({ paused, onRollAudio, followTo, enableFollow, cance
       const entry = rollList[roll.index];
       if (roll.step === "ask") {
         if (entry.student) followTo(entry.student);
-        say(String(roll.index + 1), "sir", 300, () => {
+        say(spokenRoll(entry.rollNumber), "sir", 300, () => {
           if (entry.student) {
             const id = entry.student.id;
             setPresent((set) => new Set(set).add(id));

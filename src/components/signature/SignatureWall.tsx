@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Student } from "@/types/student";
 import { Icon } from "@/components/Icon";
+import { useSection } from "@/components/SectionProvider";
 import { StudentReveal } from "@/components/StudentReveal";
 import { Doodle } from "@/components/signature/Doodle";
-import { doodles, flourishes, signatures } from "@/components/signature/signatureData";
+import { flourishes } from "@/data/sections/signatureStyles";
 import { playSfx } from "@/lib/sfx";
 
 export function SignatureWall() {
+  const { signatures, doodles, title } = useSection();
   const [selected, setSelected] = useState<Student | null>(null);
   const [round, setRound] = useState(0);
   const [note, setNote] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function SignatureWall() {
     <section className="experience signature-experience" aria-label="Signature Wall">
       <div className="signature-board">
         <div className="signature-head">
-          <div className="signature-title">★ Signed by all {signatures.length} · CSE — A · 2023 — 2027 ★</div>
+          <div className="signature-title">★ Signed by all {signatures.length} · {title} · 2023 — 2027 ★</div>
           <button type="button" className="signature-replay" onClick={() => { playSfx("flip"); setRound((value) => value + 1); }} aria-label="Write all the signatures again"><Icon name="shuffle" />Rewrite</button>
         </div>
         <div className="signature-wall" aria-label="Signatures of the whole class. Tap one to meet that person.">
@@ -44,7 +46,7 @@ export function SignatureWall() {
           {signatures.map((sig, index) => (
             <div
               className={`sig ${index < 5 ? "tip-below" : ""}`}
-              key={`${sig.name}-${round}`}
+              key={`${index}-${sig.name}-${round}`}
               style={{
                 "--len": sig.name.length,
                 "--k": sig.font.k,

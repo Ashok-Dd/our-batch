@@ -1,16 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { students } from "@/data/students";
+import { useSection } from "@/components/SectionProvider";
 import type { Student } from "@/types/student";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/Icon";
-import { deskName } from "@/data/seating";
 import { playSfx } from "@/lib/sfx";
 import { toonColors } from "@/lib/theme";
 import { byRoll } from "@/lib/utils";
-
-const studentById = new Map(students.map((student) => [student.id, student]));
 
 const suits = [
   { glyph: "♠", color: "#1b1035" },
@@ -23,15 +20,18 @@ type DeckPhase = "stack" | "split" | "merge" | "fan";
 
 type DeckGroup = "all" | "girl" | "boy";
 
-const deckGroups: { id: DeckGroup; label: string; icon: IconName; count: number }[] = [
-  { id: "all", label: "Everyone", icon: "people", count: students.length },
-  { id: "girl", label: "Beauties", icon: "heart", count: students.filter((student) => student.gender === "girl").length },
-  { id: "boy", label: "Heroes", icon: "bolt", count: students.filter((student) => student.gender === "boy").length },
+const groupDefs: { id: DeckGroup; label: string; icon: IconName }[] = [
+  { id: "all", label: "Everyone", icon: "people" },
+  { id: "girl", label: "Beauties", icon: "heart" },
+  { id: "boy", label: "Heroes", icon: "bolt" },
 ];
 
 const VISIBLE_SPREAD = 6;
 
 export function People() {
+  const { students, deskName, letter } = useSection();
+  const studentById = useMemo(() => new Map(students.map((student) => [student.id, student])), [students]);
+  const deckGroups = useMemo(() => groupDefs.map((entry) => ({ ...entry, count: entry.id === "all" ? students.length : students.filter((student) => student.gender === entry.id).length })), [students]);
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState<string[]>(() => students.map((student) => student.id));
   const [phase, setPhase] = useState<DeckPhase>("stack");
@@ -51,7 +51,7 @@ export function People() {
       .map((id) => studentById.get(id)!)
       .filter((student) => group === "all" || student.gender === group)
       .filter((student) => !needle || `${student.name} ${student.rollNumber}`.toLowerCase().includes(needle));
-  }, [order, query, group]);
+  }, [order, query, group, studentById]);
   const positions = useMemo(() => new Map(deck.map((student, index) => [student.id, index])), [deck]);
   const count = deck.length;
   const current = count ? Math.min(active, count - 1) : 0;
@@ -269,7 +269,7 @@ export function People() {
                   <span className="pc-photo"><img src={student.image} alt="" draggable={false} /></span>
                   <span className="pc-name"><strong>{student.name}</strong><small>{student.rollNumber}</small></span>
                 </span>
-                <span className="pcard-back"><span className="pc-badge">CSE<br />— A —</span></span>
+                <span className="pcard-back"><span className="pc-badge">CSE<br />— {letter} —</span></span>
               </span>
             </button>
           );

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import type { Student } from "@/types/student";
-import { BENCH_PITCH, COLS_TOP, WORLD_H, WORLD_W, seatMeta } from "@/data/seating";
+import { useSection } from "@/components/SectionProvider";
+import { BENCH_PITCH, COLS_TOP, WORLD_W } from "@/data/sections/build";
 import { clamp } from "@/lib/utils";
 
 /**
@@ -11,6 +12,7 @@ import { clamp } from "@/lib/utils";
  * The page itself never scrolls, so no scrollbar ever appears.
  */
 export function useCameraPan({ paused, onInteract }: { paused: boolean; onInteract: () => void }) {
+  const { seatMeta, worldHeight: WORLD_H } = useSection();
   const viewRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const cam = useRef({ x: 0, y: 0, vx: 0, vy: 0, scale: 1, vw: 0, vh: 0, ready: false });
@@ -40,7 +42,7 @@ export function useCameraPan({ paused, onInteract }: { paused: boolean; onIntera
     c.x = fit(c.x, w, c.vw, () => { c.vx = 0; });
     c.y = fit(c.y, h, c.vh, () => { c.vy = 0; });
     if (worldRef.current) worldRef.current.style.transform = `translate3d(${c.x}px, ${c.y}px, 0) scale(${c.scale})`;
-  }, []);
+  }, [WORLD_H]);
 
   useEffect(() => {
     followTick.current = () => {
@@ -62,7 +64,7 @@ export function useCameraPan({ paused, onInteract }: { paused: boolean; onIntera
     // Roll numbers alternate between the girls' and boys' columns, so the camera only travels down the room.
     followTarget.current = { x: c.x, y: c.vh * 0.4 - cy * c.scale };
     if (!followFrame.current) followFrame.current = window.requestAnimationFrame(followTick.current);
-  }, []);
+  }, [seatMeta]);
   const enableFollow = useCallback(() => { followOn.current = true; }, []);
   const cancelFollow = useCallback(() => {
     window.cancelAnimationFrame(followFrame.current);

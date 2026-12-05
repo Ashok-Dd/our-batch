@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { students } from "@/data/students";
+import { useSection } from "@/components/SectionProvider";
 import type { Student } from "@/types/student";
 import { StudentReveal } from "@/components/StudentReveal";
 import { Classroom } from "@/components/landing/Classroom";
 import { IntroLayers } from "@/components/landing/IntroScene";
 import { TitleFly } from "@/components/landing/TitleFly";
-import { seatOrder } from "@/data/seating";
 import { useIntroTimeline } from "@/hooks/useIntroTimeline";
 import { useTitleFlight } from "@/hooks/useTitleFlight";
 
 /** The home screen: the opening scene first, then the classroom (and the profile card on top of it). */
 export function Landing({ intro, onIntroDone, onRollAudio }: { intro: boolean; onIntroDone: () => void; onRollAudio: (active: boolean) => void }) {
+  const { students, seatOrder, title } = useSection();
   const [selected, setSelected] = useState<Student | null>(null);
   const [layers, setLayers] = useState(true);
   const { swell, lift, skipIntro } = useIntroTimeline({ intro, onIntroDone });
@@ -45,7 +45,7 @@ export function Landing({ intro, onIntroDone, onRollAudio }: { intro: boolean; o
   const stage = intro ? (swell ? "is-swelling" : "") : `is-landed ${swell ? "is-settling" : ""}`;
 
   return (
-    <main className={`float-home ${stage} ${flightActive ? "is-lifting" : ""}`} aria-label="SRKR CSE A, batch 2023 to 2027 — our classroom">
+    <main className={`float-home ${stage} ${flightActive ? "is-lifting" : ""}`} aria-label={`SRKR ${title}, batch 2023 to 2027 — our classroom`}>
       {layers && <IntroLayers intro={intro} swell={swell} />}
       {intro && <button type="button" className="intro-skip" onClick={skipIntro}>Skip intro</button>}
       {!intro && <Classroom onOpen={setSelected} paused={selected !== null} onRollAudio={onRollAudio} titleMode={flightActive ? "hidden" : flight.titleLanded ? "show" : "drop"} />}

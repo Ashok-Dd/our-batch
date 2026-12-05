@@ -1,11 +1,14 @@
 "use client";
 
+import { useSection } from "@/components/SectionProvider";
+
 /** The flying "CSE — A" title plus the sparkles around the coin while it lifts off. */
 export function TitleFly({ flyRef, style, flying, coinSpot }: { flyRef: React.RefObject<HTMLDivElement | null>; style: React.CSSProperties; flying: boolean; coinSpot: { x: number; y: number } | null }) {
+  const { title } = useSection();
   return (
     <>
       <div ref={flyRef} className={`title-fly ${flying ? "is-flying" : ""}`} style={style} aria-hidden="true">
-        <strong>CSE — A</strong>
+        <strong>{title}</strong>
         <span>SRKR Engineering College · Batch 2023 — 2027</span>
       </div>
       {coinSpot && Array.from({ length: 10 }, (_, i) => {

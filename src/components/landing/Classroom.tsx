@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Student } from "@/types/student";
 import { RollCallHud } from "@/components/landing/RollCallHud";
-import { BENCH_H, BENCH_PITCH, BENCH_W, COLS_TOP, COL_LEFTS, WORLD_H, WORLD_W, classCols, deskName, rollList, seatOrder } from "@/data/seating";
+import { useSection } from "@/components/SectionProvider";
+import { BENCH_H, BENCH_PITCH, BENCH_W, COLS_TOP, COL_LEFTS, WORLD_W } from "@/data/sections/build";
+import type { SectionData } from "@/data/sections/build";
 import { useCameraPan } from "@/hooks/useCameraPan";
 import { useRollCall } from "@/hooks/useRollCall";
 import { playSfx } from "@/lib/sfx";
 import { ringColors } from "@/lib/theme";
 
 interface ClassColumnProps {
-  col: (typeof classCols)[number];
+  col: SectionData["classCols"][number];
   colIndex: number;
   /** the student Sir is calling right now (if any) and whether they are answering */
   calledId: string | undefined;
@@ -21,6 +23,7 @@ interface ClassColumnProps {
 
 /** One column of benches: three students (or a backpack) on each. */
 function ClassColumn({ col, colIndex, calledId, replying, present, onSeatClick }: ClassColumnProps) {
+  const { deskName, seatOrder } = useSection();
   return (
     <div className="class-col" style={{ left: COL_LEFTS[colIndex], top: COLS_TOP, width: BENCH_W }}>
       {col.benches.map((bench, benchIndex) => (
@@ -88,15 +91,16 @@ export function Classroom({ onOpen, paused, onRollAudio, titleMode }: ClassroomP
   const rollCall = useRollCall({ paused, onRollAudio, followTo: camera.followTo, enableFollow: camera.enableFollow, cancelFollow: camera.cancelFollow, onStart: hideHint });
   const { roll } = rollCall;
 
+  const { classCols, rollList, title, worldHeight } = useSection();
   const calling = roll.phase === "calling";
   const calledId = calling ? rollList[roll.index]?.student?.id : undefined;
 
   return (
     <div className="classroom" role="region" aria-label="Our classroom: four columns of benches, three students on each">
       <div ref={camera.viewRef} className="class-view" {...camera.handlers}>
-        <div ref={camera.worldRef} className="class-world" style={{ width: WORLD_W, height: WORLD_H }}>
+        <div ref={camera.worldRef} className="class-world" style={{ width: WORLD_W, height: worldHeight }}>
           <div className={`class-title ${titleMode === "hidden" ? "is-hidden" : titleMode === "show" ? "is-show" : ""}`} style={{ left: WORLD_W / 2 }}>
-            <strong>CSE — A</strong>
+            <strong>{title}</strong>
             <span>SRKR Engineering College · Batch 2023 — 2027</span>
           </div>
           {COLUMN_SIGNS.map((sign) => (

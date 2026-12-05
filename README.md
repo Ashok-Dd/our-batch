@@ -24,23 +24,28 @@ src/
     hunt/               Name Hunt
     puzzle/             Photo Puzzle (swap + slide modes)
     signature/          Signature Wall (+ the doodles and pen data)
+    gallery/            Memories: an endless wall of pictures, videos and sticky notes (Gallery, MemoryFrame, GalleryLightbox)
     goodbye/            Goodbye (+ the story drawings and the night scene)
     Navigation.tsx      The Explore button and its menu
     StudentReveal.tsx   The profile card
     AudioController.tsx The looping song (fades out for the attendance)
+    SectionProvider.tsx, SectionToggle.tsx   The A | B section: `useSection()` gives every screen its data
     Icon.tsx, Confetti.tsx   Small shared pieces
   hooks/
     useCameraPan.ts     Drag / wheel / arrow-key / follow camera for the classroom canvas
-    useRollCall.ts      The attendance state machine (clock → bell → Sir calls 1…73)
+    useWorldPan.ts      The endless drag / wheel / arrow-key camera of the memories wall
+    useRollCall.ts      The attendance state machine (clock → bell → Sir calls every roll number)
     useIntroTimeline.ts, useTitleFlight.ts   The intro's clock and the "CSE — A" title flying into the classroom
   data/
-    students.ts         The 65 students (name, roll number, gender, photo)
-    names.ts            Short names for all 73 roll numbers (desk tags, name hunt, signatures)
-    seating.ts          Classroom geometry + who sits where + the roll list (1…73)
+    sections/           a.ts and b.ts (everything one section needs), build.ts (benches, roll list, hunt words…), types.ts
+    students.ts         Section A's profiles with photos (name, roll number, gender, photo)
+    names.ts            Section A's signature names (desk tags, name hunt, signatures)
+    gallery.ts          The shape of a picture / video on the memories wall
   lib/                  Pure helpers: sfx (sounds), speech (voices), huntBoard, puzzle, goodbyeLayout, utils, theme
   styles/               One stylesheet per feature + bundled fonts
 public/
-  members/              Student photos (webp)         fonts/   Bundled fonts (works offline)
+  members/, members-b/  Student photos (webp) of sections A and B    fonts/   Bundled fonts (works offline)
+  gallery/a, gallery/b  Memories: photos p1.webp… and videos v1.mp4… (with v1-poster.webp)
   song/                 The looping soundtrack
 ```
 
@@ -51,6 +56,19 @@ public/
 - **Styles:** `src/styles/*.css` are imported in a fixed order by `globals.css`; later files may override earlier ones
   (`shared.css` first, then each feature). Keep new rules in the feature's own file.
 - **Fonts:** every font is a file in `public/fonts` declared in `styles/fonts.css`, so the site looks the same offline.
-- **Students:** add a person in `data/students.ts` (photo in `public/members`). Desk names come from `data/names.ts`.
+- **Students:** section A: add a person in `data/students.ts` (photo in `public/members`); section B: see below. Only people with a photo sit in the classroom (the others are absent in class but still in Our People).
 - **Saved on the visitor's device only:** voice on/off, Name Hunt best time, Photo Puzzle best times, "attendance already
   done this visit". There is no server; nothing is shared between visitors.
+
+## Adding group pictures and videos
+
+Put the file in `public/gallery/a/` (or `b/`): photos as `p1.webp`, `p2.webp`…, videos as H.264 `v1.mp4`… with a still `v1-poster.webp`
+(iPhone `.MOV`/`.HEIC` files must be converted first, and videos should be compressed). Then add a line for it in
+`src/data/sections/a.ts` (or `b.ts`), with `size: [width, height]` so the frame has the picture's exact shape.
+
+## Sections (A and B)
+
+The A | B switch (next to Explore) rebuilds the whole website from one section's data: `src/data/sections/a.ts` and `b.ts`
+(people, roll numbers, short names, gallery). Screens never import people directly; they call `useSection()`.
+To add a CSE-B photo, save it as `public/members-b/<roll number>.webp` and add its last two characters to `PHOTO_TAILS` in `b.ts`
+(until then a cartoon letter portrait is shown). Share `/?section=b` to open section B directly.

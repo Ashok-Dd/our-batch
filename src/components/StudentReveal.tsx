@@ -2,9 +2,8 @@
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { students } from "@/data/students";
+import { useSection } from "@/components/SectionProvider";
 import type { Student } from "@/types/student";
-import { classCols, deskName, seatMeta } from "@/data/seating";
 import { playSfx } from "@/lib/sfx";
 import { toonColors } from "@/lib/theme";
 
@@ -31,6 +30,7 @@ export function StudentReveal({
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose, onNext, onPrevious]);
 
+  const { students, classCols, deskName, seatMeta, title } = useSection();
   const number = students.findIndex((item) => item.id === student.id) + 1;
   const meta = seatMeta.get(student.id);
   const mates = meta ? classCols[meta.col].benches[meta.bench].filter((mate) => mate.id !== student.id) : [];
@@ -58,7 +58,7 @@ export function StudentReveal({
             <span>REGISTRATION NUMBER</span>
             <strong>{student.rollNumber}</strong>
           </div>
-          <span className="person-class">B.TECH <i>·</i> CSE — A <i>·</i> 2023—2027</span>
+          <span className="person-class">B.TECH <i>·</i> {title} <i>·</i> 2023—2027</span>
           {meta && (
             <div className="person-bench">
               <span className="person-seat">{classCols[meta.col].title} · Bench {meta.bench + 1}</span>

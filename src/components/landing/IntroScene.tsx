@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Confetti } from "@/components/Confetti";
+import { useSection } from "@/components/SectionProvider";
 import { toonColors } from "@/lib/theme";
 import { seededRandom } from "@/lib/utils";
 
 function ClassCoin() {
+  const { letter } = useSection();
   return (
     <div className="rangoli-center">
       <span className="coin-pulse" aria-hidden="true" />
@@ -14,7 +16,7 @@ function ClassCoin() {
           <defs><path id="coin-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
           <text><textPath href="#coin-circle" textLength="484" lengthAdjust="spacing">SRKR ENGINEERING COLLEGE ✦ BATCH 2023 — 2027 ✦</textPath></text>
         </svg>
-        <span className="coin-face"><strong>CSE</strong><em>— A —</em></span>
+        <span className="coin-face"><strong>CSE</strong><em>— {letter} —</em></span>
         <span className="coin-sheen" />
       </div>
     </div>

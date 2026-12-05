@@ -4,6 +4,6 @@ export type Student = {
   rollNumber: string;
   gender: "girl" | "boy";
   image: string;
-  thumbnail?: string;
-  consentStatus?: "pending" | "approved";
+  /** false while the portrait is only a cartoon stand-in */
+  hasPhoto?: boolean;
 };

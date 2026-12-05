@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { students } from "@/data/students";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useSection } from "@/components/SectionProvider";
 import { Confetti } from "@/components/Confetti";
 import { Icon } from "@/components/Icon";
 import { PUZZLE_SIZES, shuffledTiles, slideTiles } from "@/lib/puzzle";
@@ -9,6 +9,9 @@ import { playSfx } from "@/lib/sfx";
 import { formatTime } from "@/lib/utils";
 
 export function PhotoPuzzle() {
+  const { students: everyone } = useSection();
+  // real photos make the best puzzles; until some are added, the cartoon portraits are used
+  const students = useMemo(() => { const real = everyone.filter((item) => item.hasPhoto !== false); return real.length ? real : everyone; }, [everyone]);
   const bag = useRef<number[]>([]);
   const tileRefs = useRef(new Map<number, HTMLDivElement>());
   const previousRects = useRef(new Map<number, DOMRect>());
