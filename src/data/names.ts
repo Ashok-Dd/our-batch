@@ -7,7 +7,7 @@ export const signatureNames = [
   "Chandana",
   "Hemanth",
   "Prince",
-  "Sushmitha",
+  "Sushma",
   "Vamsi Krishna",
   "Kushal sai",
   "Bhargavi",
