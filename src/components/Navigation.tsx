@@ -170,7 +170,7 @@ export function RadialNavigation({
     }
     if (destination === "install") {
       closeMenu();
-      if (install.canPrompt) void install.install();
+      if (install.canPrompt) void install.install().then((result) => { if (result === "failed") setIosSheet(true); });
       else setIosSheet(true);
       return;
     }
@@ -249,14 +249,22 @@ export function RadialNavigation({
       })}
       {tip && !open && <div className="nav-tip" role="status">Tap Explore to look around!</div>}
       {iosSheet && (
-        <div className="install-sheet" role="dialog" aria-modal="true" aria-label="Install this app on your iPhone" onClick={() => setIosSheet(false)}>
+        <div className="install-sheet" role="dialog" aria-modal="true" aria-label="How to install this app" onClick={() => setIosSheet(false)}>
           <div className="install-card" onClick={(event) => event.stopPropagation()}>
-            <strong>Install on your iPhone</strong>
-            <ol>
-              <li>Tap the <b>Share</b> button (the square with an arrow pointing up) at the bottom of Safari</li>
-              <li>Scroll down and tap <b>Add to Home Screen</b></li>
-              <li>Tap <b>Add</b>. Open it once with internet, and it works offline after that.</li>
-            </ol>
+            <strong>{install.ios ? "Install on your iPhone" : "Install this app"}</strong>
+            {install.ios ? (
+              <ol>
+                <li>Tap the <b>Share</b> button (the square with an arrow pointing up) at the bottom of Safari</li>
+                <li>Scroll down and tap <b>Add to Home Screen</b></li>
+                <li>Tap <b>Add</b>. Open it once with internet, and it works offline after that.</li>
+              </ol>
+            ) : (
+              <ol>
+                <li>Open your browser menu (the three dots <b>⋮</b>)</li>
+                <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>)</li>
+                <li>Confirm. Open it once with internet, and it works offline after that.</li>
+              </ol>
+            )}
             <button type="button" className="deck-btn" onClick={() => setIosSheet(false)}>Got it</button>
           </div>
         </div>

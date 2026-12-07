@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { PwaClient } from "@/components/PwaClient";
 import "./globals.css";
 
@@ -33,6 +34,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
+        {/* Chrome announces "this site can be installed" early; catch it here so the Install App button can use it later. */}
+        <Script id="install-prompt" strategy="beforeInteractive">{`window.__installPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e;window.dispatchEvent(new Event('install-ready'));});`}</Script>
         {children}
         <PwaClient />
       </body>

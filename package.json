@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/make-pwa.mjs",
-    "build": "next build",
+    "build": "node scripts/make-pwa.mjs && next build",
     "start": "next start",
     "lint": "next lint"
   },
