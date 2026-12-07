@@ -19,7 +19,7 @@ const rollNumbersB: string[] = (() => {
  * Photos are matched by roll number from public/members-b (see PHOTO_TAILS below).
  */
 // Roll numbers that have a photo in public/members-b/<roll number>.webp
-const PHOTO_TAILS = new Set("74 75 78 84 85 86 87 88 92 93 94 96 97 98 99 A0 A1 A2 A3 A4 A5 A7 A8 A9 B1 B2 B3 B6 B7 B8 B9 C0 C1 C2 C3 C4 C5 C6 C7 C8 C9 D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 E1 E2 E4 E5 E6 E7".split(" "));
+const PHOTO_TAILS = new Set("74 75 78 84 85 86 87 88 91 92 93 94 96 97 98 99 A0 A1 A2 A3 A4 A5 A7 A8 A9 B1 B2 B3 B6 B7 B8 B9 C0 C1 C2 C3 C4 C5 C6 C7 C8 C9 D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 E1 E2 E4 E5 E6 E7".split(" "));
 const photoFor = (roll: string) => (PHOTO_TAILS.has(roll.slice(-2)) ? `/members-b/${roll}.webp` : undefined);
 
 const people: { roll: string; name: string; signature: string; short: string; gender: "girl" | "boy" }[] = [
@@ -108,6 +108,7 @@ const gallery: GalleryItem[] = [
   { id: "b-v2", kind: "video", ratio: "wide", title: "Video 2", src: "/gallery/b/v2.mp4", poster: "/gallery/b/v2-poster.webp", duration: "0:06", size: [800, 450] },
   { id: "b-v3", kind: "video", ratio: "wide", title: "Video 3", src: "/gallery/b/v3.mp4", poster: "/gallery/b/v3-poster.webp", duration: "0:12", size: [800, 450] },
   { id: "b-v4", kind: "video", ratio: "wide", title: "Video 4", src: "/gallery/b/v4.mp4", poster: "/gallery/b/v4-poster.webp", duration: "0:13", size: [800, 450] },
+  { id: "b-p1", kind: "photo", ratio: "square", title: "Photo 1", src: "/gallery/b/p1.webp", size: [1207, 1279] },
 ];
 
 export const sectionB: SectionDef = {
