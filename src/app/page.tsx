@@ -9,6 +9,7 @@ import { Gallery } from "@/components/gallery/Gallery";
 import { Goodbye } from "@/components/goodbye/Goodbye";
 import { NameHunt } from "@/components/hunt/NameHunt";
 import { Landing } from "@/components/landing/Landing";
+import { LoveNotes } from "@/components/love/LoveNotes";
 import { People } from "@/components/people/People";
 import { PhotoPuzzle } from "@/components/puzzle/PhotoPuzzle";
 import { SignatureWall } from "@/components/signature/SignatureWall";
@@ -20,6 +21,7 @@ export default function Page() {
   const [section, setSection] = useState<SectionId | null>(null);
   const [experience, setExperience] = useState<Experience>("intro");
   const [playing, setPlaying] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const audioToggleRef = useRef<() => void>(() => {});
   const audioHoldRef = useRef<{ hold: () => void; release: () => void }>({ hold: () => {}, release: () => {} });
   const rollCallAudio = useCallback((active: boolean) => { if (active) audioHoldRef.current.hold(); else audioHoldRef.current.release(); }, []);
@@ -52,17 +54,18 @@ export default function Page() {
       )}
       {experience !== "intro" && (
         <>
-          <RadialNavigation active={experience} onChange={setExperience} onAudioToggle={() => audioToggleRef.current()} playing={playing} />
+          <RadialNavigation active={experience} onChange={setExperience} onAudioToggle={() => audioToggleRef.current()} playing={playing} onOpenChange={setMenuOpen} />
           {experience === "people" && <People />}
           {experience === "hunt" && <NameHunt />}
           {experience === "puzzle" && <PhotoPuzzle />}
           {experience === "gallery" && <Gallery />}
+          {experience === "love" && <LoveNotes />}
           {experience === "signature" && <SignatureWall />}
           {experience === "goodbye" && <Goodbye onBack={() => setExperience("opening")} />}
         </>
       )}
       </div>
-      {experience === "opening" && <SectionToggle section={section} onChange={switchSection} />}
+      {experience === "opening" && <SectionToggle section={section} onChange={switchSection} hidden={menuOpen} />}
       </SectionProvider>
       <AudioController toggleRef={audioToggleRef} onPlaybackChange={updatePlayback} holdRef={audioHoldRef} />
     </>

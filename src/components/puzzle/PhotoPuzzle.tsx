@@ -195,22 +195,22 @@ export function PhotoPuzzle() {
       <header className="experience-header people-header">
         <div><span className="eyebrow">03 / PUZZLE</span><h1>Piece it together.</h1></div>
         <div className="people-tools">
-          <strong className="score">{formatTime(seconds)} · {moves} moves</strong>
+          <strong className="score">{formatTime(seconds)} · {moves}<span className="score-unit"> moves</span></strong>
           {best && <span className="hunt-clock" title="Your best for this mode and size"><Icon name="star" />{formatTime(best.time)}<small>best</small></span>}
-          <button type="button" className="deck-btn hint" onClick={showPeek} disabled={solved}><Icon name="bulb" />Peek</button>
-          <button type="button" className="deck-btn shuffle" onClick={() => startPuzzle(size, true)}><Icon name="shuffle" />Skip</button>
+          <button type="button" className="deck-btn hint" onClick={showPeek} disabled={solved} aria-label="Peek at the picture"><Icon name="bulb" /><span className="btn-label">Peek</span></button>
+          <button type="button" className="deck-btn shuffle" onClick={() => startPuzzle(size, true)} aria-label="Skip to another picture"><Icon name="shuffle" /><span className="btn-label">Skip</span></button>
         </div>
       </header>
 
       <div className="deck-filters" role="group" aria-label="Mode and difficulty">
         {(["swap", "slide"] as const).map((option) => (
           <button key={option} type="button" className={`deck-chip chip-boy ${mode === option ? "on" : ""}`} aria-pressed={mode === option} onClick={() => option !== mode && startPuzzle(size, false, option)}>
-            <Icon name={option === "swap" ? "shuffle" : "right"} />{option === "swap" ? "Swap" : "Slide"}
+            <Icon name={option === "swap" ? "shuffle" : "right"} /><span>{option === "swap" ? "Swap" : "Slide"}</span>
           </button>
         ))}
         {PUZZLE_SIZES.map((option) => (
           <button key={option} type="button" className={`deck-chip chip-all ${size === option ? "on" : ""}`} aria-pressed={size === option} onClick={() => option !== size && startPuzzle(option, false)}>
-            <Icon name="puzzle" />{option} × {option}
+            <Icon name="puzzle" /><span>{option}×{option}</span>
           </button>
         ))}
         <span className="deck-chip puzzle-solved"><Icon name="star" />Solved<small>{solvedCount}</small></span>

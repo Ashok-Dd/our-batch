@@ -94,7 +94,8 @@ export function useCameraPan({ paused, onInteract }: { paused: boolean; onIntera
       c.vw = view.clientWidth;
       c.vh = view.clientHeight;
       // phones see the room a little smaller (more benches at once); everything else keeps the old scale
-      c.scale = c.vw < 700 ? 0.58 : clamp(c.vw / 1960, 0.72, 1.25);
+      // on small phones the room is drawn a little smaller so the whole CSE title fits beside the Explore button
+      c.scale = c.vw < 700 ? Math.min(0.58, Math.max(0.44, (c.vw - 80) / 540)) : clamp(c.vw / 1960, 0.72, 1.25);
       if (!c.ready) {
         c.ready = true;
         c.x = (c.vw - WORLD_W * c.scale) / 2;

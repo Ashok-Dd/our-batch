@@ -13,8 +13,17 @@
 /* wrapper that only exists to remount the whole site when the section changes */
 .section-root { display: contents; }
 
-@media (max-width: 560px) {
-  .section-toggle { --w: 38px; top: max(20px, calc(env(safe-area-inset-top) + 8px)); right: calc(max(12px, env(safe-area-inset-right)) + 74px); height: 48px; }
-  .section-toggle button { font-size: 1.25rem; }
+/* while the Explore menu is open the switch steps aside (the menu uses the same corner) */
+.section-toggle.is-hidden { opacity: 0; scale: .8; pointer-events: none; }
+.section-toggle { transition: opacity .25s, scale .25s; }
+
+/* On tablets and phones the switch stands upright in the bottom-right corner, so it never covers the CSE title at the top.
+   While Sir is taking attendance (the bottom bar is busy) it waits. */
+body:has(.roll-hud) .section-toggle { opacity: 0; pointer-events: none; }
+@media (max-width: 899px) {
+  .section-toggle { --w: 36px; flex-direction: column; width: 52px; height: auto; top: auto; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 6px); right: calc(max(14px, env(safe-area-inset-right)) + 2px); }
+  .section-toggle button { width: 100%; height: var(--w); font-size: 1.3rem; }
+  .section-toggle-pill { top: 4px; left: 4px; width: calc(100% - 8px); height: var(--w); }
+  .section-toggle.is-b .section-toggle-pill { translate: 0 var(--w); }
 }
 @media (prefers-reduced-motion: reduce) { .section-toggle { animation: none; } }

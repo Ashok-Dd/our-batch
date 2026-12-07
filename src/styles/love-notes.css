@@ -1,0 +1,71 @@
+/* Love Notes: one person per screen, the photo and a warm line switching sides each time. Nothing scrolls. */
+.love-experience { --c: #ff5d8f; position: relative; height: 100svh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: clamp(14px, 2.4vh, 30px) clamp(16px, 3vw, 44px) 0; background: radial-gradient(ellipse at 50% 0%, #6a35d6, #2c1470 58%, #1b0c4a 100%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.love-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 56%, color-mix(in srgb, var(--c) 42%, transparent), transparent 62%); opacity: .6; transition: background .6s; }
+.love-float { position: absolute; bottom: -10%; left: calc(8% + var(--i) * 16%); color: rgba(255, 246, 227, .32); font-size: 1.6rem; pointer-events: none; animation: loveFloat 11s linear infinite; animation-delay: calc(var(--i) * -1.9s); }
+@keyframes loveFloat { from { translate: 0 0; rotate: -8deg; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { translate: 0 -118svh; rotate: 12deg; opacity: 0; } }
+
+/* title and search float above the slide */
+.love-header { position: relative; z-index: 30; flex: none; }
+.love-search-wrap { position: relative; }
+.love-search { width: min(280px, 40vw); margin: 0; }
+.love-results { position: absolute; top: calc(100% + 8px); right: 0; width: max(100%, 270px); margin: 0; padding: 6px; list-style: none; border: 4px solid var(--ink); border-radius: 20px; background: var(--paper); box-shadow: 4px 6px 0 var(--ink); z-index: 40; animation: softAppear .2s both; }
+.love-results button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); font-weight: 700; text-align: left; cursor: pointer; }
+.love-results button:hover, .love-results button[aria-selected="true"] { background: var(--gold); }
+.love-results small { flex: none; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-size: .64rem; }
+.love-none { padding: 10px 14px; color: var(--ink); font-weight: 600; }
+
+/* the slide: photo and text side by side, swapping sides each person */
+.love-stage { position: relative; z-index: 2; flex: 1; min-height: 0; display: grid; place-items: center; }
+.love-slide { --vy: 36px; --px: -80px; --tx: 80px; --rot: -3deg; --trot: 1.2deg; width: min(1080px, 100%); height: 100%; max-height: 600px; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(26px, 5vw, 84px); }
+.love-slide.photo-right { --px: 80px; --tx: -80px; --rot: 3deg; --trot: -1.2deg; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.love-slide.photo-right .love-photo { order: 2; }
+.love-slide.from-above { --vy: -36px; }
+
+.love-photo { position: relative; justify-self: center; margin: 0; height: min(100%, 540px); max-width: 100%; aspect-ratio: 4 / 5; padding: 12px; border: 4px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: 8px 11px 0 rgba(10, 4, 32, .55); rotate: var(--rot); animation: lovePhotoIn .75s cubic-bezier(.34, 1.4, .5, 1) both; }
+.love-photo img { display: block; width: 100%; height: 100%; border: 3px solid var(--ink); border-radius: 8px; background: var(--c); object-fit: cover; object-position: center 22%; pointer-events: none; }
+.love-tape { position: absolute; left: 50%; top: -18px; width: 88px; height: 28px; translate: -50% 0; rotate: -3deg; border: 3px solid rgba(27, 16, 53, .35); border-radius: 4px; background: rgba(255, 210, 63, .88); z-index: 1; }
+@keyframes lovePhotoIn { from { opacity: 0; translate: var(--px) var(--vy); rotate: calc(var(--rot) - 9deg); scale: .9; } to { opacity: 1; translate: 0 0; rotate: var(--rot); scale: 1; } }
+
+.love-text { position: relative; padding: clamp(24px, 3.2vw, 40px) clamp(20px, 3vw, 38px) clamp(18px, 2.4vw, 28px); border: 4px solid var(--ink); border-radius: 28px; background: #fff6e3; box-shadow: 7px 10px 0 var(--ink); color: var(--ink); rotate: var(--trot); animation: loveTextIn .75s .12s cubic-bezier(.34, 1.4, .5, 1) both; }
+.love-quote { position: absolute; left: 20px; top: -30px; font-family: var(--display); font-size: 6rem; line-height: 1; color: var(--c); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; pointer-events: none; }
+.love-text p { margin: 0; font-family: "Caveat", "Kalam", cursive; font-weight: 700; font-size: clamp(1.8rem, 3.5vw, 3rem); line-height: 1.16; }
+.love-cite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; }
+.love-cite strong { font-family: var(--display); font-weight: 400; font-size: clamp(1.05rem, 1.7vw, 1.4rem); }
+.love-nick { padding: 2px 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--c); color: var(--ink); font-family: var(--display); font-size: .9rem; font-style: normal; }
+.love-cite span { padding: 2px 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--gold); font-size: .68rem; font-weight: 700; letter-spacing: .08em; }
+@keyframes loveTextIn { from { opacity: 0; translate: var(--tx) var(--vy); scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* previous / counter / next */
+.love-nav { position: relative; z-index: 5; flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 clamp(12px, 2.2vh, 22px); }
+.love-step { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 4px solid var(--ink); border-radius: 50%; background: var(--paper); box-shadow: 0 5px 0 var(--ink); color: var(--ink); cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.7, .5, 1), opacity .2s, background .2s; }
+.love-step .toon-icon { width: 22px; height: 22px; }
+.love-step:hover:not(:disabled) { transform: scale(1.1) rotate(-4deg); background: var(--gold); }
+.love-step:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.love-step:disabled { opacity: .35; cursor: default; }
+.love-count { min-width: 96px; padding: 5px 16px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 2px 3px 0 var(--ink); color: var(--ink); font-family: var(--display); font-size: 1.05rem; text-align: center; white-space: nowrap; }
+.love-count strong { font-weight: 400; font-size: 1.25rem; }
+
+/* ---------- phones: the photo on top and the words under it (or the other way round), still one screen ---------- */
+@media (max-width: 760px) {
+  .love-experience { padding: 12px 14px 0; }
+  .love-header > div:first-child { min-height: 62px; display: flex; flex-direction: column; justify-content: center; }
+  .love-search { width: 100%; }
+  .love-results { left: 0; right: auto; width: 100%; }
+  .love-slide, .love-slide.photo-right { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 22px; max-height: none; }
+  .love-slide.photo-right .love-photo { order: 0; }
+  .love-slide.photo-right { grid-auto-flow: row; }
+  .love-slide.photo-right .love-text { order: -1; }
+  .love-photo { height: min(36svh, 330px); padding: 9px; }
+  .love-text { width: 100%; padding: 26px 16px 14px; border-radius: 22px; }
+  .love-quote { font-size: 4.4rem; top: -24px; left: 14px; -webkit-text-stroke-width: 3px; }
+  .love-text p { font-size: clamp(1.4rem, 6vw, 1.9rem); }
+  .love-cite { margin-top: 12px; }
+  .love-step { width: 44px; height: 44px; }
+}
+@media (max-height: 700px) and (max-width: 760px) {
+  .love-header .eyebrow { display: none; }
+  .love-header > div:first-child { min-height: 56px; }
+  .love-photo { height: min(32svh, 260px); }
+  .love-text p { font-size: clamp(1.25rem, 5.4vw, 1.6rem); }
+}
+@media (prefers-reduced-motion: reduce) { .love-photo, .love-text, .love-float { animation: none; } }

@@ -63,6 +63,15 @@ const gallery: GalleryItem[] = [
   { id: "a-p14", kind: "photo", ratio: "landscape", title: "Photo 14", src: "/gallery/a/p14.webp", size: [1600, 1200] },
   { id: "a-p15", kind: "photo", ratio: "landscape", title: "Photo 15", src: "/gallery/a/p15.webp", size: [1600, 1200] },
   { id: "a-p16", kind: "photo", ratio: "landscape", title: "Photo 16", src: "/gallery/a/p16.webp", size: [1600, 1200] },
+  { id: "a-p17", kind: "photo", ratio: "landscape", title: "Photo 17", src: "/gallery/a/p17.webp", size: [1600, 1200] },
+  { id: "a-p18", kind: "photo", ratio: "landscape", title: "Photo 18", src: "/gallery/a/p18.webp", size: [1600, 1200] },
+  { id: "a-p19", kind: "photo", ratio: "landscape", title: "Photo 19", src: "/gallery/a/p19.webp", size: [1600, 1200] },
+  { id: "a-p20", kind: "photo", ratio: "landscape", title: "Photo 20", src: "/gallery/a/p20.webp", size: [1600, 1200] },
+  { id: "a-p21", kind: "photo", ratio: "landscape", title: "Photo 21", src: "/gallery/a/p21.webp", size: [1600, 1200] },
+  { id: "a-p22", kind: "photo", ratio: "landscape", title: "Photo 22", src: "/gallery/a/p22.webp", size: [1600, 1200] },
+  { id: "a-p23", kind: "photo", ratio: "portrait", title: "Photo 23", src: "/gallery/a/p23.webp", size: [1200, 1600] },
+  { id: "a-v14", kind: "video", ratio: "wide", title: "Video 14", src: "/gallery/a/v14.mp4", poster: "/gallery/a/v14-poster.webp", duration: "0:28", size: [800, 450] },
+  { id: "a-v15", kind: "video", ratio: "tall", title: "Video 15", src: "/gallery/a/v15.mp4", poster: "/gallery/a/v15-poster.webp", duration: "0:35", size: [538, 960] },
 ];
 
 export const sectionA: SectionDef = {

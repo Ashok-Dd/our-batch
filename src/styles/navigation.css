@@ -60,6 +60,13 @@
 .nav-scrim { position: fixed; top: 0; right: 0; bottom: 0; z-index: -1; width: min(440px, 100vw); background: linear-gradient(270deg, rgba(27, 16, 53, .6), rgba(27, 16, 53, .25) 55%, transparent); opacity: 0; pointer-events: none; transition: opacity .35s; }
 .radial-nav.open .nav-scrim { opacity: 1; }
 
+/* how to install on an iPhone */
+.install-sheet { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; padding: 18px; background: rgba(27, 16, 53, .72); backdrop-filter: blur(5px); animation: softAppear .25s both; }
+.install-card { display: flex; flex-direction: column; gap: 12px; width: min(380px, 100%); padding: 22px 22px 20px; border: 5px solid var(--ink); border-radius: 26px; background: var(--paper); box-shadow: 7px 9px 0 var(--ink); color: var(--ink); animation: cardPop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.install-card strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.install-card ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+.install-card .deck-btn { align-self: flex-end; background: var(--pink); color: #fff; }
+
 /* first-visit hint */
 .nav-tip { position: absolute; top: calc(100% + 16px); right: 0; padding: 8px 16px; border: 3px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: 3px 4px 0 var(--ink); color: var(--ink); font-size: .78rem; font-weight: 700; white-space: nowrap; animation: softAppear .5s both, tipBob 1.6s .6s ease-in-out infinite; pointer-events: none; }
 .nav-tip::after { content: ""; position: absolute; right: 26px; top: -9px; width: 14px; height: 14px; border-top: 3px solid var(--ink); border-left: 3px solid var(--ink); background: var(--paper); rotate: 45deg; }

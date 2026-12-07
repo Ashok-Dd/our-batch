@@ -24,6 +24,7 @@ src/
     hunt/               Name Hunt
     puzzle/             Photo Puzzle (swap + slide modes)
     signature/          Signature Wall (+ the doodles and pen data)
+    love/               Love Notes: one person per screen, photo and a warm line zigzagging (messages in data/loveNotes.ts)
     gallery/            Memories: an endless wall of pictures, videos and sticky notes (Gallery, MemoryFrame, GalleryLightbox)
     goodbye/            Goodbye (+ the story drawings and the night scene)
     Navigation.tsx      The Explore button and its menu
@@ -72,3 +73,14 @@ The A | B switch (next to Explore) rebuilds the whole website from one section's
 (people, roll numbers, short names, gallery). Screens never import people directly; they call `useSection()`.
 To add a CSE-B photo, save it as `public/members-b/<roll number>.webp` and add its last two characters to `PHOTO_TAILS` in `b.ts`
 (until then a cartoon letter portrait is shown). Share `/?section=b` to open section B directly.
+
+## Offline and install (PWA)
+
+- `npm run build` first runs `scripts/make-pwa.mjs`, which writes `public/sw.js` (the offline worker) with a fresh version and the list of every file in `public/`.
+- The first time someone opens the site with internet, the worker keeps a copy of the page, its code, fonts, photos, videos and the song (about 50 MB, downloaded quietly in the background). After that the site opens and plays fully offline, and updates arrive the next time it is opened online.
+- Visitors can install it: Android and desktop Chrome/Edge show an **Install App** button in the Explore menu; on iPhone the same button shows the Share → Add to Home Screen steps. Nothing is offered inside the installed app.
+- The worker only runs on the production build (not `npm run dev`) and needs `https` (or localhost). The app name, colours and icons are in `src/app/manifest.ts` and `public/icons/`.
+
+## Love Notes
+
+`src/data/loveNotes.ts`: `loveLines` are the kind "best for the future" lines everyone gets; `personalNotes` (by roll number) are the closer friends' own, more loving notes, and `nicknames` are the pet names shown under a name.

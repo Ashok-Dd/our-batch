@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Our Best Chapter</string>
+    <string name="title_activity_main">Our Best Chapter</string>
+    <string name="package_name">com.srkr.cse.bestchapter</string>
+    <string name="custom_url_scheme">com.srkr.cse.bestchapter</string>
+</resources>

@@ -10,9 +10,9 @@ export function useIntroTimeline({ intro, onIntroDone }: { intro: boolean; onInt
   useEffect(() => {
     if (!intro) return;
     setSwell(false);
-    const swellTimer = window.setTimeout(() => setSwell(true), 5300);
-    const liftTimer = window.setTimeout(() => setLift(true), 6150);
-    const doneTimer = window.setTimeout(onIntroDone, 6900);
+    const swellTimer = window.setTimeout(() => setSwell(true), 3900);
+    const liftTimer = window.setTimeout(() => setLift(true), 4650);
+    const doneTimer = window.setTimeout(onIntroDone, 5300);
     return () => {
       window.clearTimeout(swellTimer);
       window.clearTimeout(liftTimer);

@@ -214,9 +214,9 @@ export function NameHunt() {
         <div className="people-tools">
           <strong className="score">{foundLines.length} / {total}</strong>
           <span className="hunt-clock" title={best ? `Best time ${formatTime(best)}` : "Your time"}><Icon name="clock" />{formatTime(elapsed)}{best ? <small>best {formatTime(best)}</small> : null}</span>
-          <button type="button" className="deck-btn" onClick={() => setShowNames(true)}><Icon name="list" />Names</button>
-          <button type="button" className="deck-btn hint" onClick={showHint} disabled={complete}><Icon name="bulb" />Hint</button>
-          <button type="button" className="deck-btn shuffle" onClick={newBoard}><Icon name="shuffle" />New</button>
+          <button type="button" className="deck-btn" onClick={() => setShowNames(true)} aria-label="Show the names to find"><Icon name="list" /><span className="btn-label">Names</span></button>
+          <button type="button" className="deck-btn hint" onClick={showHint} disabled={complete} aria-label="Hint"><Icon name="bulb" /><span className="btn-label">Hint</span></button>
+          <button type="button" className="deck-btn shuffle" onClick={newBoard} aria-label="New board"><Icon name="shuffle" /><span className="btn-label">New</span></button>
         </div>
       </header>
 

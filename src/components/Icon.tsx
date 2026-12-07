@@ -1,6 +1,6 @@
 "use client";
 
-export type IconName = "home" | "people" | "search" | "pen" | "music" | "compass" | "close" | "shuffle" | "sort" | "left" | "right" | "list" | "bulb" | "heart" | "bolt" | "puzzle" | "star" | "stop" | "bell" | "clock" | "speaker" | "speakerOff" | "image" | "video" | "gamepad";
+export type IconName = "home" | "people" | "search" | "pen" | "music" | "compass" | "close" | "shuffle" | "sort" | "left" | "right" | "list" | "bulb" | "heart" | "bolt" | "puzzle" | "star" | "stop" | "bell" | "clock" | "speaker" | "speakerOff" | "image" | "video" | "gamepad" | "download";
 
 const iconShapes: Record<IconName, React.ReactNode> = {
   home: <><path className="fill" d="M5.5 10.5V20h13v-9.5" /><path className="fill" d="M3 11.5 12 4l9 7.5" /><path d="M10 20v-5h4v5" /></>,
@@ -26,6 +26,7 @@ const iconShapes: Record<IconName, React.ReactNode> = {
   image: <><rect className="fill" x="3.500" y="5" width="17" height="14" rx="2.500" /><circle className="solid" cx="9" cy="10" r="1.600" /><path d="M4 17.500l5-5 3.500 3.500 2.500-2.500 5 4.500" /></>,
   video: <><rect className="fill" x="3" y="6" width="18" height="12" rx="3" /><path className="solid" d="M10.500 9.500v5l4.500-2.500z" /></>,
   gamepad: <><path className="fill" d="M7 8h10a4 4 0 0 1 4 4.200l-.4 3.300a2.400 2.400 0 0 1-4.100 1.400L15 15H9l-1.500 1.900a2.400 2.400 0 0 1-4.100-1.400L3 12.200A4 4 0 0 1 7 8z" /><path d="M8 10.500v3M6.500 12h3" /><circle className="solid" cx="15.500" cy="11" r="1" /><circle className="solid" cx="17.500" cy="13" r="1" /></>,
+  download: <><path className="fill" d="M4.500 15v3.500a1.500 1.500 0 0 0 1.500 1.500h12a1.500 1.500 0 0 0 1.500-1.500V15" /><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500" strokeWidth="2.800" /></>,
   left: <path d="m15 5-7 7 7 7" strokeWidth="3.200" />,
   right: <path d="m9 5 7 7-7 7" strokeWidth="3.200" />,
 };

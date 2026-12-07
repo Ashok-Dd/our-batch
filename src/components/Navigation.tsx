@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { useInstall } from "@/hooks/useInstall";
 import type { IconName } from "@/components/Icon";
 import { playSfx } from "@/lib/sfx";
 import type { Experience, NavigationDestination } from "@/types/experience";
@@ -40,12 +41,16 @@ const MENU: MenuEntry[] = [
     group: "memories", label: "Memories", icon: "heart", color: "#b388ff",
     items: [
       { id: "gallery", label: "Group Pictures", short: "Gallery", icon: "image" },
-      { id: "signature", label: "Signature Wall", short: "Signatures", icon: "pen" },
-      { id: "goodbye", label: "Goodbye", short: "Goodbye", icon: "bell" },
+      { id: "love", label: "Love Notes", short: "Notes", icon: "star" },
+      { id: "signature", label: "Signature Wall", short: "Signs", icon: "pen" },
+      { id: "goodbye", label: "Goodbye", short: "Bye", icon: "bell" },
     ],
   },
   { id: "sound", label: "Music", icon: "music", color: "#4cc9f0" },
 ];
+
+/** Shown only when the site can be installed as an app (and not inside the installed app). */
+const INSTALL_ENTRY: MenuEntry = { id: "install", label: "Install App", icon: "download", color: "#ffd23f" };
 
 const isGroup = (entry: MenuEntry): entry is MenuGroup => "group" in entry;
 const entryKey = (entry: MenuEntry) => (isGroup(entry) ? entry.group : entry.id);
@@ -55,15 +60,23 @@ export function RadialNavigation({
   onChange,
   onAudioToggle,
   playing,
+  onOpenChange,
 }: {
   active: Experience;
   onChange: (experience: Experience) => void;
   onAudioToggle: () => void;
   playing: boolean;
+  /** tells the page when the menu opens or closes (the section switch steps aside while it is open) */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const install = useInstall();
+  const [iosSheet, setIosSheet] = useState(false);
+  const menu = install.available ? [...MENU, INSTALL_ENTRY] : MENU;
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [pitch, setPitch] = useState(60);
+  const [screenWidth, setScreenWidth] = useState(1280);
   const [tip, setTip] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -78,11 +91,14 @@ export function RadialNavigation({
   }, []);
 
   useEffect(() => {
-    const fit = () => setPitch(Math.max(46, Math.min(62, Math.floor((window.innerHeight - 112) / MENU.length))));
+    const fit = () => {
+      setPitch(Math.max(46, Math.min(62, Math.floor((window.innerHeight - 112) / menu.length))));
+      setScreenWidth(window.innerWidth);
+    };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, []);
+  }, [menu.length]);
 
   const closeMenu = () => { setOpen(false); setOpenGroup(null); };
 
@@ -152,18 +168,27 @@ export function RadialNavigation({
       onAudioToggle();
       return;
     }
+    if (destination === "install") {
+      closeMenu();
+      if (install.canPrompt) void install.install();
+      else setIosSheet(true);
+      return;
+    }
     closeMenu();
     onChange(destination);
   };
 
-  const subPitch = Math.min(52, pitch - 8) + 30;
+  // the buttons of an opened group fan out to the left, so on a narrow screen they sit closer together to stay on screen
+  const mostSubs = Math.max(...menu.map((entry) => (isGroup(entry) ? entry.items.length : 0)));
+  const room = screenWidth - (screenWidth <= 560 ? 44 : 54) - 36;
+  const subPitch = Math.max(56, Math.min(Math.min(52, pitch - 8) + 30, Math.floor(room / mostSubs)));
 
   return (
     <div ref={navRef} className={`radial-nav ${open ? "open" : ""} ${openGroup ? "has-group" : ""}`} style={{ "--item": `${Math.min(52, pitch - 8)}px` } as React.CSSProperties}>
       <div className="nav-scrim" aria-hidden="true" />
-      {MENU.map((entry, index) => {
+      {menu.map((entry, index) => {
         const y = (index + 1) * pitch + 10;
-        const delay = open ? 70 + index * 48 : (MENU.length - 1 - index) * 26;
+        const delay = open ? 70 + index * 48 : (menu.length - 1 - index) * 26;
         const key = entryKey(entry);
 
         if (isGroup(entry)) {
@@ -213,7 +238,7 @@ export function RadialNavigation({
             className={`radial-item ${active === entry.id ? "active" : ""} ${entry.id === "sound" && playing ? "sound-active" : ""}`}
             style={{ "--c": entry.color, "--x": "0px", "--y": `${open ? y : 0}px`, "--delay": `${delay}ms` } as React.CSSProperties}
             tabIndex={open ? 0 : -1}
-            aria-label={entry.id === "sound" ? `${playing ? "Pause" : "Play"} soundtrack` : `Open ${entry.label}`}
+            aria-label={entry.id === "sound" ? `${playing ? "Pause" : "Play"} soundtrack` : entry.id === "install" ? "Install this app" : `Open ${entry.label}`}
             onClick={() => choose(entry.id)}
           >
             <span className="destination-icon"><Icon name={entry.icon} /></span>
@@ -223,6 +248,19 @@ export function RadialNavigation({
         );
       })}
       {tip && !open && <div className="nav-tip" role="status">Tap Explore to look around!</div>}
+      {iosSheet && (
+        <div className="install-sheet" role="dialog" aria-modal="true" aria-label="Install this app on your iPhone" onClick={() => setIosSheet(false)}>
+          <div className="install-card" onClick={(event) => event.stopPropagation()}>
+            <strong>Install on your iPhone</strong>
+            <ol>
+              <li>Tap the <b>Share</b> button (the square with an arrow pointing up) at the bottom of Safari</li>
+              <li>Scroll down and tap <b>Add to Home Screen</b></li>
+              <li>Tap <b>Add</b>. Open it once with internet, and it works offline after that.</li>
+            </ol>
+            <button type="button" className="deck-btn" onClick={() => setIosSheet(false)}>Got it</button>
+          </div>
+        </div>
+      )}
       <button
         ref={triggerRef}
         className="radial-trigger"
