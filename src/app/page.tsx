@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AudioController } from "@/components/AudioController";
 import { RadialNavigation } from "@/components/Navigation";
 import { SectionProvider } from "@/components/SectionProvider";
+import { isNativeApp } from "@/components/PwaClient";
 import { SectionToggle } from "@/components/SectionToggle";
 import { Gallery } from "@/components/gallery/Gallery";
 import { Goodbye } from "@/components/goodbye/Goodbye";
@@ -22,6 +23,8 @@ export default function Page() {
   const [experience, setExperience] = useState<Experience>("intro");
   const [playing, setPlaying] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const experienceRef = useRef<Experience>("intro");
+  experienceRef.current = experience;
   const audioToggleRef = useRef<() => void>(() => {});
   const audioHoldRef = useRef<{ hold: () => void; release: () => void }>({ hold: () => {}, release: () => {} });
   const rollCallAudio = useCallback((active: boolean) => { if (active) audioHoldRef.current.hold(); else audioHoldRef.current.release(); }, []);
@@ -33,6 +36,21 @@ export default function Page() {
     const fromLink = new URLSearchParams(window.location.search).get("section");
     const saved = fromLink ?? window.localStorage.getItem("cse-section");
     setSection(saved === "b" ? "b" : "a");
+  }, []);
+
+  // In the Android app the phone's back button goes back to the classroom first, and only then leaves the app.
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    let remove: (() => void) | undefined;
+    let cancelled = false;
+    void import("@capacitor/app").then(({ App }) => {
+      void App.addListener("backButton", () => {
+        const now = experienceRef.current;
+        if (now === "intro" || now === "opening") void App.exitApp();
+        else setExperience("opening");
+      }).then((handle) => { if (cancelled) void handle.remove(); else remove = () => void handle.remove(); });
+    });
+    return () => { cancelled = true; remove?.(); };
   }, []);
 
   // Switching sections starts the whole website over with the other section's people and memories.

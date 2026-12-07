@@ -84,3 +84,10 @@ To add a CSE-B photo, save it as `public/members-b/<roll number>.webp` and add i
 ## Love Notes
 
 `src/data/loveNotes.ts`: `loveLines` are the kind "best for the future" lines everyone gets; `personalNotes` (by roll number) are the closer friends' own, more loving notes, and `nicknames` are the pet names shown under a name.
+
+## Android app (Capacitor)
+
+The same website, built as plain static files and packed inside an Android app (every photo, video and the song are in the app, so it needs no internet).
+`node scripts/build-app.mjs --release` builds the site, copies it into `android/` and makes a signed `app-release.apk` (use `--apk` for a debug one).
+Needs Android Studio's SDK and its bundled Java; the signing key is in `android/keystore.properties` (not in git, keep a backup, updates must be signed with the same key).
+Changes to the website only reach the app when a new apk is built and shared. Inside the app the phone's back button returns to the classroom first.
